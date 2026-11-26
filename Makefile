@@ -279,11 +279,9 @@ $(BUILD_DIR)/.linux32-headers-stamp: $(BUILD_DIR)/.docker-image-stamp | $(BUILD_
 		sh -c 'cd "$$(dirname $$(find /usr/include -name Python.h | head -1))" && tar -c .' \
 		| tar -x -C $(LINUX32_INCLUDE_DIR)
 	# Debian ships pyconfig.h as a multiarch wrapper that #includes the real
-	# <i386-linux-gnu/python3.11/pyconfig.h> guarded by __i386__.  But Mopsa's C
-	# frontend does not target i386 (hence the benign 'regparm' warnings), so
-	# that branch is not taken and the real file lives in a subdir we don't
-	# flatten.  Resolve the wrapper here by overwriting the flattened pyconfig.h
-	# with the real i386 variant, so SIZEOF_LONG/SIZEOF_VOID_P (4) match the
+	# <i386-linux-gnu/python3.11/pyconfig.h> guarded by __i386__, in a subdir we
+	# don't flatten.  Resolve the wrapper here by overwriting the flattened
+	# pyconfig.h with the real i386 variant, so SIZEOF_LONG/SIZEOF_VOID_P (4) match the
 	# glibc 32-bit data model and pyport.h's LONG_BIT == 8*SIZEOF_LONG holds.
 	$(DOCKER) run --rm --platform linux/386 $(DOCKER_IMAGE) \
 		sh -c 'cat "$$(find /usr/include -path "*i386-linux-gnu/python*/pyconfig.h" | head -1)"' \

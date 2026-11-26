@@ -87,10 +87,13 @@ var _dataBufferPromise = _fetchOk("ocamlrun.data")
 
 // ── Shared helpers ──────────────────────────────────────────────────────────
 
+// /usr/include holds i386 glibc headers, which Clang's default target
+// (wasm32-unknown-emscripten) does not match. A user -target-triple comes later and wins.
 function buildArgs(options, isHelp) {
   // Clang's headers are at the C parser's resource directory
   return (isHelp ? [] : ["-config", "/config.json"])
     .concat(["-share-dir", "/share/mopsa", "-I", "/usr/include"])
+    .concat(["-target-triple", "i686-pc-linux-gnu"])
     .concat(options || []);
 }
 

@@ -189,7 +189,7 @@ export const OPTIONS_SCHEMA: { group: string; options: OptionSpec[] }[] = [
         type: "text",
         default: "",
         label: "Target triple",
-        hint: "Target architecture triple (host if empty)",
+        hint: "Target architecture triple (i686-pc-linux-gnu, that of the bundled glibc headers, if empty)",
       },
       {
         flag: "-disable-parser-cache",
