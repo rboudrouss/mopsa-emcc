@@ -247,6 +247,22 @@ export function getAllFilePaths(
   return result;
 }
 
+export function getAnalysisScope(
+  tree: FileTreeNode[],
+  activeFile: string | null,
+  activeCodePath: string,
+): { workspacePath: string | null; files: string[] } {
+  const workspacePath = activeFile
+    ? getWorkspaceForFile(tree, activeFile)
+    : null;
+  if (!workspacePath) return { workspacePath, files: [activeCodePath] };
+  const prefix = "/" + workspacePath + "/";
+  const files = getAllFilePaths(tree)
+    .map(({ path }) => "/" + path)
+    .filter((p) => p.startsWith(prefix));
+  return { workspacePath, files };
+}
+
 // Walks a workspace's descendants, aggregates extensions, returns the inferred mode.
 export function detectWorkspaceMode(node: FileTreeNode): WorkspaceMode {
   let hasC = false;

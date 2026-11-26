@@ -1,11 +1,7 @@
 import { ChevronDownIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { useAppStore } from "@/lib/store";
-import {
-  getActiveAnalysisMode,
-  getAllFilePaths,
-  getWorkspaceForFile,
-} from "@/lib/tree";
+import { getActiveAnalysisMode, getAnalysisScope } from "@/lib/tree";
 
 export function EntryPointPicker() {
   const lang = useAppStore((s) => s.lang);
@@ -26,35 +22,32 @@ export function EntryPointPicker() {
 
   if (!isMultilang && lang !== "python") return null;
 
-  const allPyFiles = getAllFilePaths(fileTree)
-    .filter(({ path }) => path.endsWith(".py"))
-    .map(({ path }) => "/" + path);
-
   // Resolve what the "auto" entry point would be
   const activeCodePath = mopsaJs.getCodeFilePath()[1];
   const activeIsPy = activeCodePath.endsWith(".py");
 
+  const scopedPyFiles = getAnalysisScope(
+    fileTree,
+    activeFile,
+    activeCodePath,
+  ).files.filter((p) => p.endsWith(".py"));
+  const scopedEntryPoint =
+    pyEntryPoint && scopedPyFiles.includes(pyEntryPoint) ? pyEntryPoint : null;
+
   // Auto-pick fallback: last .py in the active workspace when active file
   // isn't a .py (so flipping to a C sibling doesn't break multilang analysis).
-  const workspacePath = activeFile
-    ? getWorkspaceForFile(fileTree, activeFile)
-    : null;
-  const workspacePrefix = workspacePath ? "/" + workspacePath + "/" : null;
-  const scopedPyFiles = workspacePrefix
-    ? allPyFiles.filter((p) => p.startsWith(workspacePrefix))
-    : allPyFiles;
   const autoFallback =
     scopedPyFiles.length > 0 ? scopedPyFiles[scopedPyFiles.length - 1] : null;
 
   const resolvedEntry =
-    pyEntryPoint ?? (activeIsPy ? activeCodePath : null) ?? autoFallback;
-  const isAuto = pyEntryPoint === null;
+    scopedEntryPoint ?? (activeIsPy ? activeCodePath : null) ?? autoFallback;
+  const isAuto = scopedEntryPoint === null;
   const label = isAuto
     ? `auto: ${resolvedEntry ? resolvedEntry.split("/").pop() : "—"}`
     : (resolvedEntry?.split("/").pop() ?? "—");
 
   const showWarning =
-    isMultilang && !activeIsPy && pyEntryPoint === null && !autoFallback;
+    isMultilang && !activeIsPy && scopedEntryPoint === null && !autoFallback;
 
   return (
     <div style={{ position: "relative", flexShrink: 0 }}>
@@ -117,7 +110,7 @@ export function EntryPointPicker() {
               muted={!resolvedEntry}
             />
 
-            {allPyFiles.length > 0 && (
+            {scopedPyFiles.length > 0 && (
               <div
                 style={{
                   borderTop: "1px solid var(--border)",
@@ -126,12 +119,12 @@ export function EntryPointPicker() {
               />
             )}
 
-            {allPyFiles.map((p) => (
+            {scopedPyFiles.map((p) => (
               <DropdownItem
                 key={p}
                 label={p.split("/").pop()!}
                 sublabel={p}
-                selected={pyEntryPoint === p}
+                selected={scopedEntryPoint === p}
                 onClick={() => {
                   setPyEntryPoint(p);
                   setOpen(false);
@@ -139,7 +132,7 @@ export function EntryPointPicker() {
               />
             ))}
 
-            {allPyFiles.length === 0 && (
+            {scopedPyFiles.length === 0 && (
               <div
                 style={{
                   padding: "8px 12px",
@@ -147,7 +140,7 @@ export function EntryPointPicker() {
                   color: "var(--text-muted)",
                 }}
               >
-                No .py files in tree
+                No .py files analysed with this one
               </div>
             )}
           </div>
