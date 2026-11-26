@@ -45,7 +45,7 @@ jobs:
       # frontend-public of this repository's main branch
       - id: plan
         run: |
-          site_only='^(frontend/|bench/|\.github/workflows/|README\.md$|LICENSE$|\.gitignore$)'
+          site_only='^(frontend/|e2e/|bench/|\.github/workflows/|README\.md$|LICENSE$|\.gitignore$)'
           # they make share.json, of the jsoo backend
           backend_in_frontend='^frontend/(generateShareJson\.sh|folderToJson\.cjs)$'
           read -r built_run built < <(gh api "repos/$REPO/actions/artifacts?name=frontend-public&per_page=30" \

@@ -1,0 +1,66 @@
+name: Browsers
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: A deployed site to test instead of this commit's frontend
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MOPSA_URL: ${{ inputs.url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - id: backends
+        if: inputs.url == ''
+        run: |
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=frontend-public&per_page=30" \
+            --jq '[.artifacts[] | select((.expired | not) and .workflow_run.head_branch == "main")][0].workflow_run.id')
+          test -n "$run"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+      - if: inputs.url == ''
+        uses: actions/download-artifact@v8
+        with:
+          name: frontend-public
+          path: frontend
+          run-id: ${{ steps.backends.outputs.run }}
+          github-token: ${{ github.token }}
+      - if: inputs.url == ''
+        run: git checkout -- frontend
+      - if: inputs.url == ''
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+      - working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - working-directory: e2e
+        run: npx playwright test --project=${{ matrix.browser }}
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-${{ matrix.browser }}
+          path: e2e/playwright-report
+          retention-days: 14
