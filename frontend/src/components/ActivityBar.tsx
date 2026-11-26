@@ -1,4 +1,4 @@
-import { FolderIcon, InfoIcon, NetworkIcon, SlidersHorizontalIcon } from "lucide-react";
+import { FolderIcon, GraduationCapIcon, InfoIcon, NetworkIcon, SlidersHorizontalIcon } from "lucide-react";
 import { DEFAULT_OPTION_VALUES } from "@/lib/options-schema";
 import { useAppStore } from "@/lib/store";
 import type { ActivePanel } from "@/lib/types";
@@ -36,6 +36,13 @@ export function ActivityBar() {
         badgeColor="#f5b544"
         onClick={() => togglePanel("files")}
         title="Files"
+      />
+      <ActivityIcon
+        icon={<GraduationCapIcon size={20} />}
+        panel="examples"
+        active={activePanel === "examples"}
+        onClick={() => togglePanel("examples")}
+        title="Examples"
       />
       <ActivityIcon
         icon={<NetworkIcon size={20} />}

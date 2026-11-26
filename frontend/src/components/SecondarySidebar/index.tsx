@@ -1,6 +1,7 @@
 import { useAppStore } from "@/lib/store";
 import { AboutPanel } from "./AboutPanel";
 import { DomainsPanel } from "./DomainsPanel";
+import { ExamplesPanel } from "./ExamplesPanel";
 import { FilesPanel } from "./FilesPanel";
 import { OptionsPanel } from "./OptionsPanel";
 
@@ -21,6 +22,7 @@ export function SecondarySidebar() {
       }}
     >
       {activePanel === "files" && <FilesPanel />}
+      {activePanel === "examples" && <ExamplesPanel />}
       {activePanel === "domains" && <DomainsPanel />}
       {activePanel === "options" && <OptionsPanel />}
       {activePanel === "about" && <AboutPanel />}

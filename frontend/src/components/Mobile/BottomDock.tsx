@@ -1,5 +1,6 @@
 import {
   FolderIcon,
+  GraduationCapIcon,
   InfoIcon,
   NetworkIcon,
   PlayIcon,
@@ -60,6 +61,12 @@ export function BottomDock({
         badge={warnCount > 0 ? warnCount : undefined}
         badgeColor="#f5b544"
         onClick={() => onSheetToggle("files")}
+      />
+      <DockButton
+        label="Examples"
+        icon={<GraduationCapIcon size={16} />}
+        active={sheet === "examples"}
+        onClick={() => onSheetToggle("examples")}
       />
       <DockButton
         label="Domains"

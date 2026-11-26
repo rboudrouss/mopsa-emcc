@@ -3,6 +3,7 @@ import { CenterPane } from "@/components/CenterPane";
 import { RightPanel } from "@/components/RightPanel";
 import { AboutPanel } from "@/components/SecondarySidebar/AboutPanel";
 import { DomainsPanel } from "@/components/SecondarySidebar/DomainsPanel";
+import { ExamplesPanel } from "@/components/SecondarySidebar/ExamplesPanel";
 import { FilesPanel } from "@/components/SecondarySidebar/FilesPanel";
 import { OptionsPanel } from "@/components/SecondarySidebar/OptionsPanel";
 import { useAppStore } from "@/lib/store";
@@ -10,7 +11,7 @@ import { BottomDock } from "./BottomDock";
 import { BottomSheet } from "./BottomSheet";
 import { MobileTopBar } from "./MobileTopBar";
 
-export type MobileSheet = "files" | "domains" | "options" | "about" | null;
+export type MobileSheet = "files" | "examples" | "domains" | "options" | "about" | null;
 
 interface MobileLayoutProps {
   isAnalyzing: boolean;
@@ -151,6 +152,7 @@ export function MobileLayout({
       {sheet && (
         <BottomSheet onClose={() => setSheet(null)}>
           {sheet === "files" && <FilesPanel />}
+          {sheet === "examples" && <ExamplesPanel />}
           {sheet === "domains" && <DomainsPanel />}
           {sheet === "options" && <OptionsPanel />}
           {sheet === "about" && <AboutPanel />}
