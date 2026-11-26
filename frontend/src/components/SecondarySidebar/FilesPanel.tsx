@@ -854,6 +854,7 @@ export function FilesPanel() {
   const moveNodes = useAppStore((s) => s.moveNodes);
   const renameNode = useAppStore((s) => s.renameNode);
   const importFiles = useAppStore((s) => s.importFiles);
+  const markWorkspaces = useAppStore((s) => s.markWorkspaces);
   const toggleWorkspace = useAppStore((s) => s.toggleWorkspace);
   const createWorkspaceNode = useAppStore((s) => s.createWorkspaceNode);
   const setWorkspaceMode = useAppStore((s) => s.setWorkspaceMode);
@@ -948,7 +949,19 @@ export function FilesPanel() {
     setStatus("Importing…");
     try {
       const results = await readImportFiles(e.target.files, true);
-      if (results.length > 0) importFiles(results, importParentIdRef.current);
+      if (results.length > 0) {
+        const parentId = importParentIdRef.current;
+        const base = parentId ? getNodePath(fileTree, parentId) : null;
+        const folders = new Set(
+          results.flatMap(({ path }) =>
+            path.includes("/") ? [path.split("/")[0]] : [],
+          ),
+        );
+        importFiles(results, parentId);
+        markWorkspaces(
+          [...folders].map((f) => ({ path: base ? `${base}/${f}` : f })),
+        );
+      }
     } finally {
       setStatus(null);
       e.target.value = "";
