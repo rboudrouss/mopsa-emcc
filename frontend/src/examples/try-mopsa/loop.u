@@ -1,0 +1,8 @@
+// From Try-Mopsa (Raphaël Monat), CC BY-SA 4.0.
+int i = 0;
+int j = rand(10, 20);
+while (i < j) {
+    i = i + 1;
+}
+print();
+assert(i == j);

@@ -1,0 +1,14 @@
+// Adapted from Try-Mopsa (Raphaël Monat), CC BY-SA 4.0: the call out of
+// the declaration, which Mopsa does not analyze, and the assertions added.
+int max(int i, int j) {
+    if(i <= j) return j;
+    else return i;
+}
+
+int i = rand(0, 100);
+int j = rand(0, 100);
+int r;
+r = max(i, j);
+print();
+assert(r >= i);
+assert(r >= j);

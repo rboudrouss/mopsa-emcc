@@ -1,0 +1,24 @@
+{
+  "language": "universal",
+  "domain": {
+    "switch": [
+      "universal.iterators.program",
+      "universal.iterators.intraproc",
+      "universal.iterators.loops",
+      "universal.iterators.interproc.inlining",
+      "universal.iterators.unittest",
+      "universal.toy.string_length",
+      {
+        "product": [
+          {
+            "nonrel": "universal.numeric.values.intervals.integer"
+          },
+          "universal.numeric.relational"
+        ],
+        "reductions": [
+          "universal.numeric.reductions.intervals_rel"
+        ]
+      }
+    ]
+  }
+}

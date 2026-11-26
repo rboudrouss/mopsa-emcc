@@ -1,0 +1,5 @@
+// From Try-Mopsa (Raphaël Monat), CC BY-SA 4.0.
+int i = rand(0, 100);
+int r = i - i ;
+print();
+assert(r == 0);

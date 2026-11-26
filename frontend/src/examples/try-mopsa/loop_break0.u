@@ -1,0 +1,10 @@
+// Adapted from Try-Mopsa (Raphaël Monat), CC BY-SA 4.0: the assertion added.
+int i = 0;
+while(i < 100) {
+  i = i + 1;
+  if(i == 42)
+    break;
+  print();
+}
+print();
+assert(i == 42 || i == 100);
