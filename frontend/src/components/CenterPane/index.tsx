@@ -1,6 +1,6 @@
 import { useAppStore } from "@/lib/store";
 import { getCodeFilePath } from "@/lib/mopsa-client";
-import { findById } from "@/lib/tree";
+import { findById, getWorkspaceForFile } from "@/lib/tree";
 import { inFile } from "@/lib/index";
 import { IssueCard } from "@/components/ui/IssueCard";
 import { CodeEditor } from "./CodeEditor";
@@ -34,6 +34,9 @@ export function CenterPane({ resolvedTheme, hideTabBar }: CenterPaneProps) {
 
   const fileName =
     (activeFile ? findById(fileTree, activeFile)?.name : null) ?? "untitled";
+  const workspacePath = activeFile
+    ? getWorkspaceForFile(fileTree, activeFile)
+    : null;
 
   return (
     <div
@@ -69,6 +72,7 @@ export function CenterPane({ resolvedTheme, hideTabBar }: CenterPaneProps) {
             active={activeTab === "config"}
             onClick={() => setActiveTab("config")}
           />
+          <AnalysisScope workspacePath={workspacePath} fileName={fileName} />
           <div style={{ flex: 1 }} />
           {activeTab === "source" && <OverlayToggles />}
         </div>
@@ -122,6 +126,35 @@ export function CenterPane({ resolvedTheme, hideTabBar }: CenterPaneProps) {
         </div>
       )}
     </div>
+  );
+}
+
+function AnalysisScope({
+  workspacePath,
+  fileName,
+}: {
+  workspacePath: string | null;
+  fileName: string;
+}) {
+  return (
+    <span
+      title={
+        workspacePath
+          ? "Analysed with the other files of its workspace"
+          : "In no workspace: analysed on its own. Put files in a workspace to analyse them together."
+      }
+      style={{
+        padding: "0 12px",
+        fontSize: 11,
+        color: "var(--text-muted)",
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+      }}
+    >
+      analysed:{" "}
+      {workspacePath ? `workspace ${workspacePath}` : `${fileName} alone`}
+    </span>
   );
 }
 
