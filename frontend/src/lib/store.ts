@@ -33,6 +33,7 @@ import {
   getActiveAnalysisMode,
   setWorkspaceModeById,
   markWorkspacesAt,
+  findByPath,
 } from "./tree";
 import type {
   ActivePanel,
@@ -284,6 +285,9 @@ interface AppStore {
   // The folders at these paths made workspaces, with their mode if given.
   markWorkspaces: (list: { path: string; mode?: WorkspaceMode }[]) => void;
   createWorkspaceNode: (parentId: string | null) => string;
+  // These files (paths, the first's folder theirs) moved into a new
+  // workspace there, named after the first; its path.
+  groupInWorkspace: (paths: string[]) => string | null;
 }
 
 // ── Sync initial code into workspace filesystem ───────────────────────────────
@@ -924,6 +928,28 @@ export const useAppStore = create<AppStore>((set, get) => ({
     const newTree = sortNodes(insertNode(fileTree, parentId, node));
     set({ fileTree: newTree });
     return id;
+  },
+
+  groupInWorkspace: (paths) => {
+    const { fileTree } = get();
+    const ids = paths.map((p) => findByPath(fileTree, p)?.id);
+    if (!paths.length || ids.some((id) => !id)) return null;
+    const parentPath = paths[0].includes("/")
+      ? paths[0].slice(0, paths[0].lastIndexOf("/"))
+      : "";
+    const parentId = parentPath
+      ? (findByPath(fileTree, parentPath)?.id ?? null)
+      : null;
+    const stem = paths[0]
+      .slice(parentPath ? parentPath.length + 1 : 0)
+      .replace(/\.[^.]*$/, "");
+    const name = uniqueNameInLevel(getChildrenOf(fileTree, parentId), stem);
+    const folder = get().createFolderNode(parentId);
+    get().renameNode(folder, name);
+    get().moveNodes(ids as string[], folder);
+    const path = parentPath ? `${parentPath}/${name}` : name;
+    get().markWorkspaces([{ path }]);
+    return path;
   },
 }));
 

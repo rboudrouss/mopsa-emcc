@@ -415,6 +415,21 @@ body {
   border-color: color-mix(in srgb, #f87171 45%, transparent);
 }
 
+/* ── The includes and imports of a file outside any workspace ────────────── */
+.scope-hint {
+  flex-shrink: 0;
+  margin-left: 4px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #d9971f;
+  font-size: 11px;
+}
+.scope-hint:hover {
+  text-decoration: underline;
+}
+
 /* ── Banners (link, temporary session) ───────────────────────────────────── */
 .banner {
   display: flex;

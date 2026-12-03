@@ -6,6 +6,7 @@ import type * as MonacoNS from "monaco-editor";
 import { useEffect, useRef, useState } from "react";
 import { useMonacoDecorations } from "@/lib/hooks/use-monaco-decorations";
 import { useAlarmMarks } from "@/lib/hooks/use-alarm-marks";
+import { useImportMarkers, useImportNotes } from "@/lib/hooks/use-import-notes";
 import { useMopsaHover } from "@/lib/hooks/use-mopsa-hover";
 import { useEnvdbOverlays } from "@/lib/hooks/use-envdb-overlays";
 import { getCodeFilePath } from "@/lib/mopsa-client";
@@ -101,6 +102,7 @@ export function CodeEditor({ resolvedTheme }: CodeEditorProps) {
     showSafe,
   );
   useAlarmMarks(editorRef, codeFilePath, mountKey);
+  useImportMarkers(editorRef, monacoRef, mountKey, useImportNotes());
   useMopsaHover(monacoRef, mountKey);
   useEnvdbOverlays(editorRef, codeFilePath, true, mountKey);
 

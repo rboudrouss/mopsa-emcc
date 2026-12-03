@@ -6,6 +6,8 @@ import { CodeEditor } from "./CodeEditor";
 import { OverlayToggles } from "./OverlayToggles";
 import { inStrip, openAlarm, useAlarms, useAlarmSelection } from "@/lib/alarms";
 import { ConfigEditor } from "./ConfigEditor";
+import { useEditorNav } from "@/lib/editor-nav";
+import { useImportNotes } from "@/lib/hooks/use-import-notes";
 
 interface CenterPaneProps {
   resolvedTheme: "light" | "dark";
@@ -132,24 +134,39 @@ function AnalysisScope({
   workspacePath: string | null;
   fileName: string;
 }) {
+  const grouped = useImportNotes().filter((n) => !n.notFound && !workspacePath);
+  const requestReveal = useEditorNav((s) => s.requestReveal);
   return (
     <span
-      title={
-        workspacePath
-          ? "Analysed with the other files of its workspace"
-          : "In no workspace: analysed on its own. Put files in a workspace to analyse them together."
-      }
       style={{
+        display: "flex",
+        minWidth: 0,
         padding: "0 12px",
         fontSize: 11,
         color: "var(--text-muted)",
         whiteSpace: "nowrap",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
       }}
     >
-      analysed:{" "}
-      {workspacePath ? `workspace ${workspacePath}` : `${fileName} alone`}
+      <span
+        title={
+          workspacePath
+            ? "Analysed with the other files of its workspace"
+            : "In no workspace: analysed on its own. Put files in a workspace to analyse them together."
+        }
+        style={{ overflow: "hidden", textOverflow: "ellipsis" }}
+      >
+        analysed:{" "}
+        {workspacePath ? `workspace ${workspacePath}` : `${fileName} alone`}
+      </span>
+      {grouped.length > 0 && (
+        <button
+          className="scope-hint"
+          onClick={() => requestReveal(grouped[0].line)}
+          title={grouped[0].message}
+        >
+          · put in a workspace?
+        </button>
+      )}
     </span>
   );
 }
