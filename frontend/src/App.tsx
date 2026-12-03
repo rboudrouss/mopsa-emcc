@@ -30,6 +30,7 @@ export default function App() {
   const configText = useAppStore((s) => s.configText);
   const optionValues = useAppStore((s) => s.optionValues);
   const activeFile = useAppStore((s) => s.activeFile);
+  const fileTree = useAppStore((s) => s.fileTree);
   const applyPreset = useAppStore((s) => s.applyPreset);
   const setPresets = useAppStore((s) => s.setPresets);
   const autoRun = useAppStore((s) => s.autoRun);
@@ -62,23 +63,27 @@ export default function App() {
 
   const prevRunSig = useRef<string | null>(null);
   const prevActiveFile = useRef<string | null>(activeFile);
+  const prevTree = useRef(fileTree);
 
-  // Auto-run on code/config/option changes. A bare file
-  // switch re-runs only if the run signature changed; switching within a
-  // C/C+Py workspace, or Python with a fixed entry point, leaves it identical.
-  // When it changed, the results shown are another file's: cleared, auto-run or not.
+  // Auto-run on code/config/option changes. A bare file switch, or a
+  // change of the files (a workspace made, a file moved), re-runs only if
+  // the run signature changed; switching within a C/C+Py workspace, or
+  // Python with a fixed entry point, leaves it identical. When it changed,
+  // the results shown are of other files: cleared, auto-run or not.
   useEffect(() => {
     const sig = computeRunSignature();
     const fileSwitched = activeFile !== prevActiveFile.current;
-    const analysisChanged = !fileSwitched || sig !== prevRunSig.current;
+    const treeChanged = fileTree !== prevTree.current;
+    const analysisChanged = (!fileSwitched && !treeChanged) || sig !== prevRunSig.current;
 
     prevActiveFile.current = activeFile;
+    prevTree.current = fileTree;
     prevRunSig.current = sig;
 
-    if (fileSwitched && analysisChanged) useAppStore.getState().clearAnalysis();
+    if ((fileSwitched || treeChanged) && analysisChanged) useAppStore.getState().clearAnalysis();
     if (autoRun && analysisChanged) debouncedRun();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoRun, code, configText, JSON.stringify(optionValues), activeFile]);
+  }, [autoRun, code, configText, JSON.stringify(optionValues), activeFile, fileTree]);
 
   if (isMobile) {
     return (
