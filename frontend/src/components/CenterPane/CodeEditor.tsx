@@ -5,6 +5,7 @@ import MonacoEditor, {
 import type * as MonacoNS from "monaco-editor";
 import { useEffect, useRef, useState } from "react";
 import { useMonacoDecorations } from "@/lib/hooks/use-monaco-decorations";
+import { useAlarmMarks } from "@/lib/hooks/use-alarm-marks";
 import { useMopsaHover } from "@/lib/hooks/use-mopsa-hover";
 import { useEnvdbOverlays } from "@/lib/hooks/use-envdb-overlays";
 import { getCodeFilePath } from "@/lib/mopsa-client";
@@ -99,6 +100,7 @@ export function CodeEditor({ resolvedTheme }: CodeEditorProps) {
     panic,
     showSafe,
   );
+  useAlarmMarks(editorRef, codeFilePath, mountKey);
   useMopsaHover(monacoRef, mountKey);
   useEnvdbOverlays(editorRef, codeFilePath, true, mountKey);
 
@@ -115,6 +117,7 @@ export function CodeEditor({ resolvedTheme }: CodeEditorProps) {
     if (revealRequest.line > model.getLineCount()) return;
     handledReveal.current = revealRequest.nonce;
     const line = revealRequest.line;
+    editor.layout();
     editor.revealLineInCenterIfOutsideViewport(line);
     editor.setPosition({
       lineNumber: line,

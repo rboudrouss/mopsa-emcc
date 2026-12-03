@@ -9,7 +9,7 @@ import { InteractiveFold } from "./InteractiveFold";
 import { StatesPanel } from "./StatesPanel";
 import { ProfilePanel } from "./ProfilePanel";
 import { AnalyzingView } from "./AnalyzingView";
-import { CompareBox, PinBaselineButton } from "./CompareBox";
+import { CompareLine, PinBaselineButton } from "./RunCompare";
 import { PanicDetails } from "./PanicDetails";
 import { FoldHeader, useFold } from "./Fold";
 
@@ -116,18 +116,13 @@ function Results() {
             title="Summary"
             open={summaryOpen}
             onToggle={toggleSummary}
-            actions={<PinBaselineButton />}
-            alwaysShowActions
           />
           {summaryOpen && (
-            <>
-              <StatTiles
-                checks={checks}
-                selectivity={selectivity}
-                analysisTime={analysisTime}
-              />
-              <CompareBox />
-            </>
+            <StatTiles
+              checks={checks}
+              selectivity={selectivity}
+              analysisTime={analysisTime}
+            />
           )}
         </>
       )}
@@ -147,8 +142,19 @@ function Results() {
 
       {checks.length > 0 && (
         <>
-          <FoldHeader title="Checks" open={checksOpen} onToggle={toggleChecks} />
-          {checksOpen && <KindBreakdown checks={checks} />}
+          <FoldHeader
+            title="Checks"
+            open={checksOpen}
+            onToggle={toggleChecks}
+            actions={analysisSuccess === true && <PinBaselineButton />}
+            alwaysShowActions
+          />
+          {checksOpen && (
+            <>
+              <CompareLine />
+              <KindBreakdown checks={checks} />
+            </>
+          )}
         </>
       )}
 

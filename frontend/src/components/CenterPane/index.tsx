@@ -1,12 +1,10 @@
 import { useAppStore } from "@/lib/store";
 import { getCodeFilePath } from "@/lib/mopsa-client";
 import { findById, getWorkspaceForFile } from "@/lib/tree";
-import { inFile } from "@/lib/index";
 import { IssueCard } from "@/components/ui/IssueCard";
 import { CodeEditor } from "./CodeEditor";
 import { OverlayToggles } from "./OverlayToggles";
-import { revealInEditor } from "@/lib/editor-nav";
-import type { CheckItem } from "@/lib/types";
+import { inStrip, openAlarm, useAlarms, useAlarmSelection } from "@/lib/alarms";
 import { ConfigEditor } from "./ConfigEditor";
 
 interface CenterPaneProps {
@@ -18,19 +16,15 @@ interface CenterPaneProps {
 export function CenterPane({ resolvedTheme, hideTabBar }: CenterPaneProps) {
   const activeTab = useAppStore((s) => s.activeTab);
   const setActiveTab = useAppStore((s) => s.setActiveTab);
-  const checks = useAppStore((s) => s.checks);
   const fileTree = useAppStore((s) => s.fileTree);
   const activeFile = useAppStore((s) => s.activeFile);
 
   const codeFilePath = getCodeFilePath();
-  const warnChecks = checks.filter((c) => {
-    if (c.kind !== "warning" && c.kind !== "error") return false;
-    if (!c.range?.start) return false;
-    if (inFile(c.range.start.file, codeFilePath)) return true;
-    return c.callstack.some(
-      (f) => f.range?.start && inFile(f.range.start.file, codeFilePath),
-    );
-  });
+  const { alarms } = useAlarms();
+  const selected = useAlarmSelection((s) => s.selected);
+  const stripAlarms = alarms.filter((a) => inStrip(a, codeFilePath));
+  const goneCount = stripAlarms.filter((a) => a.status === "gone").length;
+  const issueCount = stripAlarms.length - goneCount;
 
   const fileName =
     (activeFile ? findById(fileTree, activeFile)?.name : null) ?? "untitled";
@@ -88,7 +82,7 @@ export function CenterPane({ resolvedTheme, hideTabBar }: CenterPaneProps) {
       </div>
 
       {/* Issue strip */}
-      {warnChecks.length > 0 && (
+      {stripAlarms.length > 0 && (
         <div
           style={{
             flexShrink: 0,
@@ -112,15 +106,17 @@ export function CenterPane({ resolvedTheme, hideTabBar }: CenterPaneProps) {
               padding: "4px 4px 2px",
             }}
           >
-            {warnChecks.length} issue{warnChecks.length !== 1 ? "s" : ""}
+            {issueCount} issue{issueCount !== 1 ? "s" : ""}
+            {goneCount > 0 && ` · ${goneCount} gone`}
           </div>
-          {warnChecks.map((check, i) => (
+          {stripAlarms.map((alarm, i) => (
             <IssueCard
-              key={i}
-              check={check}
+              key={alarm.id}
+              alarm={alarm}
               index={i}
               codeFilePath={codeFilePath}
-              onClick={() => revealIssue(check, codeFilePath)}
+              selected={alarm.id === selected}
+              onClick={() => openAlarm(alarm, codeFilePath)}
             />
           ))}
         </div>
@@ -191,17 +187,4 @@ function Tab({ label, active, onClick }: TabProps) {
       {label}
     </button>
   );
-}
-
-/** Jumps to an issue: its own line when it is in the open file, else the
- *  call site in this file that leads to it. */
-function revealIssue(check: CheckItem, codeFilePath: string) {
-  const start = check.range.start;
-  if (!start) return;
-  if (inFile(start.file, codeFilePath)) return revealInEditor(null, start.line);
-  const site = check.callstack.find(
-    (f) => f.range?.start && inFile(f.range.start.file, codeFilePath),
-  )?.range.start;
-  if (site) revealInEditor(null, site.line);
-  else revealInEditor(start.file, start.line);
 }
