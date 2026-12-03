@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { analyzeJson } from "../mopsa-client";
-import { computeAnalysisArgs } from "../analysis-args";
+import { computeAnalysisArgs, computeRunSignature } from "../analysis-args";
 import { useAppStore } from "../store";
 import { DEFAULT_OPTION_VALUES } from "../options-schema";
 import { snapshotRun, useRunCompare } from "../run-compare";
@@ -47,9 +47,10 @@ export function useAnalysis() {
         ).then((r) => r && { ...r, raw: r.raw.replace(PROFILE_TABLE, "") });
       return analyzeJson([...PROGRESS_FLAGS, ...args], progress.update);
     },
-    // null ⇒ this run was superseded by a newer one; keep the current result.
-    onSuccess: (r) => {
-      if (!r) return;
+    onMutate: () => computeRunSignature(),
+    // null or a changed signature ⇒ superseded, or no longer the page's analysis.
+    onSuccess: (r, _, signature) => {
+      if (!r || computeRunSignature() !== signature) return;
       setAnalysisResult(r);
       const s = useAppStore.getState();
       if (s.analysisSuccess) useRunCompare.getState().record(currentSnapshot());

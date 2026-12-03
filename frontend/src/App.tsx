@@ -66,22 +66,17 @@ export default function App() {
   // Auto-run on code/config/option changes. A bare file
   // switch re-runs only if the run signature changed; switching within a
   // C/C+Py workspace, or Python with a fixed entry point, leaves it identical.
+  // When it changed, the results shown are another file's: cleared, auto-run or not.
   useEffect(() => {
-    if (!autoRun) {
-      // Keep the baseline fresh so re-enabling doesn't misfire on a past switch.
-      prevActiveFile.current = activeFile;
-      prevRunSig.current = computeRunSignature();
-      return;
-    }
-
     const sig = computeRunSignature();
     const fileSwitched = activeFile !== prevActiveFile.current;
-    const shouldRun = !fileSwitched || sig !== prevRunSig.current;
+    const analysisChanged = !fileSwitched || sig !== prevRunSig.current;
 
     prevActiveFile.current = activeFile;
     prevRunSig.current = sig;
 
-    if (shouldRun) debouncedRun();
+    if (fileSwitched && analysisChanged) useAppStore.getState().clearAnalysis();
+    if (autoRun && analysisChanged) debouncedRun();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoRun, code, configText, JSON.stringify(optionValues), activeFile]);
 

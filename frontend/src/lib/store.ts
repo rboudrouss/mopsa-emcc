@@ -258,6 +258,7 @@ interface AppStore {
   applyPreset: (name: string, text: string) => void;
   applyCustom: (key: string) => void;
   setAnalysisResult: (r: AnalysisResult) => void;
+  clearAnalysis: () => void;
   setBackendNotice: (notice: string | null) => void;
   setLang: (lang: SupportedLanguage, defaultConfig: string) => void;
   togglePanel: (panel: Exclude<ActivePanel, null>) => void;
@@ -477,6 +478,8 @@ export const useAppStore = create<AppStore>((set, get) => ({
   },
 
   setBackendNotice: (notice) => set({ backendNotice: notice }),
+
+  clearAnalysis: () => set(CLEARED_ANALYSIS),
 
   setAnalysisResult: (r) => {
     // Text output is shown verbatim in a terminal; there's nothing to parse,
