@@ -36,6 +36,7 @@ import type {
   SupportedLanguage,
   WorkspaceMode,
 } from "@/lib/types";
+import { downloadZip, triggerDownload } from "@/lib/download";
 
 // ── Language chip ─────────────────────────────────────────────────────────────
 
@@ -73,17 +74,6 @@ function getFileLang(filename: string): SupportedLanguage | null {
 // ── Import / download helpers ─────────────────────────────────────────────────
 
 const SUPPORTED_IMPORT_EXTS = new Set([".c", ".h", ".py", ".u"]);
-
-function triggerDownload(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
 
 async function readImportFiles(
   fileList: FileList,
@@ -984,23 +974,8 @@ export function FilesPanel() {
     });
 
     setStatus("Compressing…");
-    const worker = new Worker(
-      new URL("../../workers/zip.worker.ts", import.meta.url),
-      { type: "module" },
-    );
-    worker.onmessage = (ev: MessageEvent<{ buffer: ArrayBuffer }>) => {
-      triggerDownload(
-        new Blob([ev.data.buffer], { type: "application/zip" }),
-        "project.zip",
-      );
-      worker.terminate();
-      setStatus(null);
-    };
-    worker.onerror = () => {
-      worker.terminate();
-      setStatus(null);
-    };
-    worker.postMessage({ files });
+    await downloadZip(files, "project.zip");
+    setStatus(null);
   }
 
   function handleDownloadFile(nodeId: string) {
