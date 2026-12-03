@@ -248,8 +248,8 @@ function StatesBody({
     return (
       <Muted>
         {when === "post"
-          ? `Line ${line} never completes: every state after it is ⊥.`
-          : `Unreachable at line ${line}: every state reaching it is ⊥.`}
+          ? `Line ${line} never completes. Every state after it is ⊥.`
+          : `Line ${line} is unreachable. Every state reaching it is ⊥.`}
       </Muted>
     );
 

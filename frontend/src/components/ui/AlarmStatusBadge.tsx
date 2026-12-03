@@ -3,17 +3,17 @@ const STATUS_STYLES = {
     bg: "rgba(248,113,113,.15)",
     color: "#f87171",
     label: "new",
-    title: "Not in the run compared with",
+    title: "Not in the previous or pinned run",
   },
   gone: {
     bg: "rgba(74,222,128,.15)",
     color: "#22c55e",
     label: "gone",
-    title: "In the run compared with, not in this one",
+    title: "In the previous or pinned run, not in this one",
   },
 };
 
-/** What became of an alarm since the run compared with. */
+/** What became of an alarm since the previous or pinned run. */
 export function AlarmStatusBadge({ status }: { status: "new" | "gone" }) {
   const s = STATUS_STYLES[status];
   return (

@@ -107,7 +107,7 @@ from = await runs(page);
 await treeItem(page, "example.c").click();
 await idle(page, from);
 await page.getByText(/^Pin as baseline$/).click();
-check(await until(page, () => document.body.innerText.includes("Pinned: the next runs")), "pinned, told");
+check(await until(page, () => document.body.innerText.includes("Pinned. The next runs")), "pinned, told");
 await page.locator('button[title="Domains"]').click();
 from = await runs(page);
 await page.getByText("Per function", { exact: true }).click();

@@ -103,7 +103,7 @@ function CheckGroup({
         data-check-title={title}
         aria-expanded={open}
         onClick={onToggle}
-        title={open ? "Hide its alarms" : "Show its alarms"}
+        title={open ? "Hide alarms" : "Show alarms"}
         style={{
           display: "flex",
           alignItems: "center",
@@ -146,8 +146,20 @@ function CheckGroup({
             <span style={{ color: "#f5b544", fontWeight: 600 }}>⚠{warn}</span>
           )}
           {safe > 0 && <span style={{ color: "#4ade80" }}>✓{safe}</span>}
-          {removed > 0 && <Delta text={`−${removed}`} color="#22c55e" />}
-          {added > 0 && <Delta text={`+${added}`} color="#f87171" />}
+          {removed > 0 && (
+            <Delta
+              text={`−${removed}`}
+              title="Alarms gone since the previous or pinned run"
+              color="#22c55e"
+            />
+          )}
+          {added > 0 && (
+            <Delta
+              text={`+${added}`}
+              title="New alarms since the previous or pinned run"
+              color="#f87171"
+            />
+          )}
         </span>
       </button>
       <div
@@ -182,10 +194,10 @@ function CheckGroup({
   );
 }
 
-function Delta({ text, color }: { text: string; color: string }) {
+function Delta({ text, title, color }: { text: string; title: string; color: string }) {
   return (
     <span
-      title="Alarms since the run compared with"
+      title={title}
       style={{
         color,
         fontWeight: 600,
@@ -218,7 +230,7 @@ function AlarmRow({ alarm, selected }: { alarm: Alarm; selected: boolean }) {
       data-selected={selected}
       data-status={alarm.status ?? undefined}
       onClick={() => openAlarm(alarm)}
-      title={gone ? "Gone since the run compared with: show where it was" : "Show it in the code"}
+      title={gone ? "Gone since the previous or pinned run. Show where it was" : "Show in editor"}
       style={{
         display: "flex",
         flexDirection: "column",
@@ -280,7 +292,7 @@ function SafeRow({ count }: { count: number }) {
           textDecoration: "underline",
         }}
       >
-        {showSafe ? "hide them in the code" : "show them in the code"}
+        {showSafe ? "hide in editor" : "show in editor"}
       </button>
     </div>
   );

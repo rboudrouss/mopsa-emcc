@@ -16,8 +16,8 @@ export function PinBaselineButton() {
       onClick={pinned ? unpin : pin}
       title={
         pinned
-          ? "Compare with the previous run again"
-          : "Pin this run: the next runs are compared with it (e.g. another config)"
+          ? "Compare with the previous run"
+          : "Pin this run and compare the next ones with it"
       }
       style={{
         display: "flex",
@@ -50,7 +50,7 @@ export function CompareLine() {
     if (!pinnedThis) return null;
     return (
       <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
-        Pinned: the next runs are compared with this one.
+        Pinned. The next runs are compared with this one.
       </div>
     );
   }
