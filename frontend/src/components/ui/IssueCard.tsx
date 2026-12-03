@@ -1,11 +1,13 @@
-import type { CheckItem } from "@/lib/types";
+import { useEffect, useRef } from "react";
+import type { Alarm } from "@/lib/alarms";
 import { inFile } from "@/lib/index";
 import { IssueBadge } from "./IssueBadge";
 
 interface IssueCardProps {
-  check: CheckItem;
+  alarm: Alarm;
   index: number;
   codeFilePath?: string;
+  selected?: boolean;
   onClick?: () => void;
 }
 
@@ -36,28 +38,37 @@ const KIND_COLOR: Record<
 };
 
 export function IssueCard({
-  check,
+  alarm,
   index,
   codeFilePath,
+  selected = false,
   onClick,
 }: IssueCardProps) {
-  const { start } = check.range;
-  const filename = start ? (start.file.split("/").pop() ?? start.file) : "?";
-  const location = start ? `${filename}:${start.line}` : filename;
-  const color = KIND_COLOR[check.kind] ?? KIND_COLOR.warning;
+  const filename = alarm.file.split("/").pop() ?? alarm.file;
+  const location = `${filename}:${alarm.line}`;
+  const color = KIND_COLOR[alarm.kind];
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (selected) ref.current?.scrollIntoView({ block: "nearest" });
+  }, [selected]);
 
-  const isCrossFile =
-    codeFilePath && start && !inFile(start.file, codeFilePath);
+  const isCrossFile = codeFilePath && !inFile(alarm.file, codeFilePath);
 
   // Callstack frames that are in the current file (the call sites)
-  const localFrames = codeFilePath
-    ? check.callstack.filter(
-        (f) => f.range?.start && inFile(f.range.start.file, codeFilePath),
-      )
-    : [];
+  const localFrames =
+    codeFilePath
+      ? alarm.check.callstack.filter(
+          (f) => f.range?.start && inFile(f.range.start.file, codeFilePath),
+        )
+      : [];
+  const background = selected ? color.bgHover : color.bg;
 
   return (
     <div
+      ref={ref}
+      data-alarm={alarm.id}
+      data-where={location}
+      data-selected={selected}
       onClick={onClick}
       style={{
         display: "flex",
@@ -65,7 +76,9 @@ export function IssueCard({
         gap: 8,
         padding: "8px 12px",
         borderLeft: `2px solid ${color.border}`,
-        background: color.bg,
+        background,
+        outline: selected ? `1px solid ${color.border}` : "none",
+        outlineOffset: -1,
         borderRadius: "0 4px 4px 0",
         cursor: onClick ? "pointer" : "default",
         transition: "background 120ms",
@@ -75,7 +88,7 @@ export function IssueCard({
           (e.currentTarget as HTMLDivElement).style.background = color.bgHover;
       }}
       onMouseLeave={(e) => {
-        (e.currentTarget as HTMLDivElement).style.background = color.bg;
+        (e.currentTarget as HTMLDivElement).style.background = background;
       }}
     >
       <span
@@ -113,7 +126,7 @@ export function IssueCard({
           >
             {location}
           </span>
-          <IssueBadge kind={check.kind} />
+          <IssueBadge kind={alarm.kind} />
           <span
             style={{
               fontSize: 12,
@@ -124,10 +137,10 @@ export function IssueCard({
               whiteSpace: "nowrap",
             }}
           >
-            {check.title}
+            {alarm.title}
           </span>
         </div>
-        {check.messages && (
+        {alarm.messages && (
           <span
             style={{
               fontSize: 11,
@@ -135,7 +148,7 @@ export function IssueCard({
               wordBreak: "break-all",
             }}
           >
-            {check.messages}
+            {alarm.messages}
           </span>
         )}
         {isCrossFile && localFrames.length > 0 && (
@@ -163,7 +176,7 @@ export function IssueCard({
                 {f.range?.start && ` :${f.range.start.line}`}
                 {" → "}
                 <span style={{ color: color.border }}>
-                  {filename}:{start?.line}
+                  {location}
                 </span>
               </span>
             ))}

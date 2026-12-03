@@ -6,6 +6,7 @@ import { DomainsPanel } from "@/components/SecondarySidebar/DomainsPanel";
 import { FilesPanel } from "@/components/SecondarySidebar/FilesPanel";
 import { OptionsPanel } from "@/components/SecondarySidebar/OptionsPanel";
 import { useAppStore } from "@/lib/store";
+import { useAlarmSelection } from "@/lib/alarms";
 import { BottomDock } from "./BottomDock";
 import { BottomSheet } from "./BottomSheet";
 import { MobileTopBar } from "./MobileTopBar";
@@ -54,6 +55,14 @@ export function MobileLayout({
     setSheet(null);
     setShowResults(false);
   }, [activeFile]);
+
+  useEffect(
+    () =>
+      useAlarmSelection.subscribe((s, prev) => {
+        if (s.opened !== prev.opened) setShowResults(false);
+      }),
+    [],
+  );
 
   const warnCount = checks.filter(
     (c) => c.kind === "warning" || c.kind === "error",

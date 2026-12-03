@@ -137,6 +137,9 @@ body {
   border-left: 3px solid rgba(136, 145, 168, 0.6);
   margin-left: 3px;
 }
+.mopsa-selected-alarm-line {
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
 .mopsa-safe-glyph {
   background: radial-gradient(circle at center, rgba(74, 222, 128, 0.75) 0 3px, transparent 3px);
 }
