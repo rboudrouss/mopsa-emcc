@@ -181,12 +181,12 @@ export function ShareDialog({ close }: { close: () => void }) {
               </p>
               <p>
                 <b>Embed</b> gives an <code>&lt;iframe&gt;</code> to paste in another site, such as
-                a course or a blog: the editor and the results. It keeps its files in memory and
-                saves nothing in the visitor's browser.
+                a course or a blog. It shows the editor and the results, keeps its files in memory
+                and saves nothing in the visitor's browser.
               </p>
               <p>
                 The analysis runs in any page. The REPL and the abstract states need the page
-                around it to be cross-origin isolated: serve that page with{" "}
+                around it to be cross-origin isolated. Serve that page with{" "}
                 <code>Cross-Origin-Opener-Policy: same-origin</code> and{" "}
                 <code>Cross-Origin-Embedder-Policy: require-corp</code>, or{" "}
                 <code>credentialless</code>, which is less strict with the page's other resources.
@@ -249,10 +249,11 @@ export function ShareDialog({ close }: { close: () => void }) {
         <More
           more={
             <p>
-              The link opens these files in a temporary session: the visitor's own files and
-              settings stay untouched, and a banner lets them keep a copy. A C or C+Python
-              analysis reads every file of its workspace: share the workspace for it to run the
-              same. A file outside any workspace is analysed on its own.
+              The link opens these files in a temporary session. The visitor's own files and
+              settings are not touched, and the Temporary session button in the top bar lets them
+              keep a copy. A C or C+Python analysis reads every file of its workspace, so share the
+              whole workspace to get the same results. A file outside a workspace is analysed on
+              its own.
             </p>
           }
         >
@@ -301,7 +302,7 @@ export function ShareDialog({ close }: { close: () => void }) {
             <p>
               The link sets the configuration shown (its preset, or its text when edited), the
               options that differ from their defaults and the Python entry point. They replace the
-              visitor's, only for the session.
+              visitor's for this session only.
             </p>
           }
         >

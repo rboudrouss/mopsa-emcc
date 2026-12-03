@@ -127,7 +127,7 @@ export function keepTemporary(where: Keep = "as-is"): { kept: number; told: stri
     renamed.set(top.name, to);
     if (to !== top.name)
       told.push(
-        `The folder ${top.name}/ already holds other files: the session's are in ${to}/, yours are unchanged`,
+        `The folder ${top.name}/ already holds other files. The session's files are in ${to}/, yours are unchanged`,
       );
   }
   const rootNames = new Map<string, string>();
@@ -224,7 +224,7 @@ export function keepAndLeave(where: Keep = "as-is") {
       ...r.told,
     ].join(". ");
   } catch (e) {
-    told = `Not all the files were kept (${(e as Error).message})`;
+    told = `Could not keep all the files (${(e as Error).message})`;
   }
   try {
     sessionStorage.setItem(KEPT_KEY, told);

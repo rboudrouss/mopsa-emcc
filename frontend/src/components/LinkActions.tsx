@@ -98,7 +98,7 @@ export function LinkActions() {
           </div>
         )}
       </div>
-      <button onClick={leave} title="Leave this link for your own files, as you left them">
+      <button onClick={leave} title="Leave this link and reopen your own files as you left them">
         <Undo2Icon size={13} /> Back to my files
       </button>
     </>

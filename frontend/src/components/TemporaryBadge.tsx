@@ -35,8 +35,8 @@ export function TemporaryBadge({ compact }: { compact?: boolean }) {
       {open && (
         <div className="temporary-popover" role="dialog" aria-label="Temporary session">
           <p>
-            {fromLink ? "Opened from a link: nothing" : "Nothing"} is saved in this browser, and
-            closing the page loses the changes. Your own files are left as they are.
+            {fromLink && "Opened from a link. "}Nothing is saved in this browser, and closing the
+            page loses the changes. Your own files are not touched.
           </p>
           <div className="temporary-actions">
             <LinkActions />

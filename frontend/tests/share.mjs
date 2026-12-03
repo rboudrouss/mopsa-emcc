@@ -120,7 +120,7 @@ check(!(await page.getByText("c-multifile").count()), "the examples out of the w
 await keepCopy(page, /In my files, as in the link/);
 await page.waitForURL((u) => !u.hash);
 await page.waitForSelector("text=Kept 1 file in this browser");
-check(await page.getByText("the session's are in c-single_2/").isVisible(), "the renamed folder told");
+check(await page.getByText("The session's files are in c-single_2/").isVisible(), "the renamed folder told");
 const paths = await savedPaths(page);
 check(paths.includes("c-single_2/example.c") && paths.includes("c-single/example.c"), `kept beside the visitor's folder: ${paths.join(" ")}`);
 check((await saved(page)).fileTree.find((n) => n.name === "c-single_2")?.isWorkspace, "a workspace");
@@ -164,7 +164,7 @@ await page.locator(".temporary-popover").getByRole("button", { name: /Keep a cop
 await page.locator(".temporary-popover").getByRole("menuitem", { name: /In my files/ }).click();
 await page.waitForURL((u) => !u.search.includes("temp"));
 await page.waitForSelector("text=Kept 1 file in this browser");
-check(await page.getByText("the session's are in c-single_2/").isVisible(), "the renamed folder told");
+check(await page.getByText("The session's files are in c-single_2/").isVisible(), "the renamed folder told");
 const kept = await savedPaths(page);
 check(kept.includes("c-single_2/example.c") && kept.includes("c-multifile/main.c"), `kept beside the examples: ${kept.join(" ")}`);
 check((await saved(page)).fileTree.find((n) => n.name === "c-single_2")?.isWorkspace, "kept as a workspace");
