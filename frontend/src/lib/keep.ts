@@ -10,8 +10,8 @@ import { findByPath, findFirstFile, genId, getAllFilePaths, getNodePath, sortNod
 import type { FileTreeNode } from "./types";
 
 /**
- * A temporary session's files kept (a link's, ?temp; "Keep a copy" of its
- * banner): written into the visitor's saved state, as they are or all in
+ * A temporary session's files kept (Keep a copy, in the Temporary session
+ * badge): written into the visitor's saved state, as they are or all in
  * one workspace (keepIn), each folder at the root under its name or, when
  * the visitor's of that name holds other files, NAME_2...; a file at the
  * root whose name the visitor uses with another text renamed N_1.c. Its
