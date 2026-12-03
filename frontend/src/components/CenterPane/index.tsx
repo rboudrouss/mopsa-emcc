@@ -23,7 +23,8 @@ export function CenterPane({ resolvedTheme, hideTabBar }: CenterPaneProps) {
   const { alarms } = useAlarms();
   const selected = useAlarmSelection((s) => s.selected);
   const stripAlarms = alarms.filter((a) => inStrip(a, codeFilePath));
-  const issueCount = stripAlarms.length;
+  const goneCount = stripAlarms.filter((a) => a.status === "gone").length;
+  const issueCount = stripAlarms.length - goneCount;
 
   const fileName =
     (activeFile ? findById(fileTree, activeFile)?.name : null) ?? "untitled";
@@ -106,6 +107,7 @@ export function CenterPane({ resolvedTheme, hideTabBar }: CenterPaneProps) {
             }}
           >
             {issueCount} issue{issueCount !== 1 ? "s" : ""}
+            {goneCount > 0 && ` · ${goneCount} gone`}
           </div>
           {stripAlarms.map((alarm, i) => (
             <IssueCard

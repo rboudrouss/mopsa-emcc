@@ -3,7 +3,8 @@ import { useEffect, useRef } from "react";
 import { useAlarms, useAlarmSelection } from "../alarms";
 import { inFile } from "../index";
 
-/** Marks the line of the selected alarm in the editor. */
+/** Marks of the editor for the alarms: a green bar in the margin where an
+ *  alarm is gone, and the line of the selected alarm. */
 export function useAlarmMarks(
   editorRef: React.RefObject<Monaco.editor.IStandaloneCodeEditor | null>,
   codeFilePath: string,
@@ -26,6 +27,17 @@ export function useAlarmMarks(
     const decorations: Monaco.editor.IModelDeltaDecoration[] = [];
     for (const a of alarms) {
       if (!inFile(a.file, codeFilePath)) continue;
+      if (a.status === "gone")
+        decorations.push({
+          range: line(a.line),
+          options: {
+            linesDecorationsClassName: "mopsa-gone-line",
+            hoverMessage: {
+              value: `**✓ Gone: ${a.title}**\n\nReported by the run compared with, not by this one.`,
+            },
+            minimap: { color: "#22c55e", position: 1 },
+          },
+        });
       if (a.id === selected)
         decorations.push({
           range: line(a.line),

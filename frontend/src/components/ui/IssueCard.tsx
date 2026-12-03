@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { Alarm } from "@/lib/alarms";
 import { inFile } from "@/lib/index";
 import { IssueBadge } from "./IssueBadge";
+import { AlarmStatusBadge } from "./AlarmStatusBadge";
 
 interface IssueCardProps {
   alarm: Alarm;
@@ -46,7 +47,8 @@ export function IssueCard({
 }: IssueCardProps) {
   const filename = alarm.file.split("/").pop() ?? alarm.file;
   const location = `${filename}:${alarm.line}`;
-  const color = KIND_COLOR[alarm.kind];
+  const gone = alarm.status === "gone";
+  const color = gone ? KIND_COLOR.safe : KIND_COLOR[alarm.kind];
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (selected) ref.current?.scrollIntoView({ block: "nearest" });
@@ -56,7 +58,7 @@ export function IssueCard({
 
   // Callstack frames that are in the current file (the call sites)
   const localFrames =
-    codeFilePath
+    codeFilePath && alarm.check
       ? alarm.check.callstack.filter(
           (f) => f.range?.start && inFile(f.range.start.file, codeFilePath),
         )
@@ -69,6 +71,7 @@ export function IssueCard({
       data-alarm={alarm.id}
       data-where={location}
       data-selected={selected}
+      data-status={alarm.status ?? undefined}
       onClick={onClick}
       style={{
         display: "flex",
@@ -126,11 +129,13 @@ export function IssueCard({
           >
             {location}
           </span>
-          <IssueBadge kind={alarm.kind} />
+          {gone ? <AlarmStatusBadge status="gone" /> : <IssueBadge kind={alarm.kind} />}
+          {alarm.status === "new" && <AlarmStatusBadge status="new" />}
           <span
             style={{
               fontSize: 12,
-              color: "var(--text-primary)",
+              color: gone ? "var(--text-muted)" : "var(--text-primary)",
+              textDecoration: gone ? "line-through" : "none",
               fontWeight: 500,
               overflow: "hidden",
               textOverflow: "ellipsis",
@@ -140,7 +145,7 @@ export function IssueCard({
             {alarm.title}
           </span>
         </div>
-        {alarm.messages && (
+        {alarm.messages && !gone && (
           <span
             style={{
               fontSize: 11,

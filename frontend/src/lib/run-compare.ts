@@ -21,9 +21,13 @@ export interface AlarmRef {
   kind: CheckItem["kind"];
   file: string;
   line: number;
+  messages: string;
+  /** Its index in the checks of its run. */
+  index: number;
 }
 
 export interface RunSnapshot {
+  checks: CheckItem[];
   alarms: AlarmRef[];
   safe: number;
   total: number;
@@ -78,7 +82,7 @@ function rangeText(c: CheckItem): string {
   return line.slice(Math.max(0, start.column - 1), to).trim();
 }
 
-export function alarmRef(c: CheckItem): AlarmRef | null {
+export function alarmRef(c: CheckItem, index: number): AlarmRef | null {
   const start = c.range.start;
   if (!start || (c.kind !== "warning" && c.kind !== "error")) return null;
   const base = start.file.split("/").pop() ?? start.file;
@@ -88,6 +92,8 @@ export function alarmRef(c: CheckItem): AlarmRef | null {
     kind: c.kind,
     file: start.file,
     line: start.line,
+    messages: c.messages,
+    index,
   };
 }
 
@@ -103,6 +109,7 @@ export function snapshotRun(
     .filter((a): a is AlarmRef => a !== null);
   lineCache.clear();
   return {
+    checks,
     alarms,
     safe: checks.filter((c) => c.kind === "safe").length,
     total: checks.length,

@@ -4,6 +4,7 @@ import type { CheckItem } from "@/lib/types";
 import { openAlarm, useAlarms, useAlarmSelection, type Alarm } from "@/lib/alarms";
 import { useEditorNav } from "@/lib/editor-nav";
 import { IssueBadge } from "@/components/ui/IssueBadge";
+import { AlarmStatusBadge } from "@/components/ui/AlarmStatusBadge";
 
 const MONO = "'JetBrains Mono', monospace";
 
@@ -34,14 +35,13 @@ function groupChecks(checks: CheckItem[], alarms: Alarm[]): Group[] {
   for (const a of alarms) group(a.title).alarms.push(a);
   for (const g of groups.values())
     g.alarms.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
-  return [...groups.values()].sort(
-    (a, b) => b.warn + b.error - (a.warn + a.error),
-  );
+  const weight = (g: Group) => g.warn + g.error + g.alarms.length / 1000;
+  return [...groups.values()].sort((a, b) => weight(b) - weight(a));
 }
 
 /**
  * The checks by title, each with its counts and a bar, unfolding into its
- * alarms (all files) and a way to show its
+ * alarms (all files, with the new and gone ones) and a way to show its
  * safe checks in the code.
  */
 export function KindBreakdown({ checks }: { checks: CheckItem[] }) {
@@ -94,6 +94,8 @@ function CheckGroup({
   const { title, safe, warn, error, alarms } = group;
   const total = safe + warn + error;
   const pct = (n: number) => (total ? (n / total) * 100 : 0);
+  const added = alarms.filter((a) => a.status === "new").length;
+  const removed = alarms.filter((a) => a.status === "gone").length;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
@@ -144,6 +146,8 @@ function CheckGroup({
             <span style={{ color: "#f5b544", fontWeight: 600 }}>⚠{warn}</span>
           )}
           {safe > 0 && <span style={{ color: "#4ade80" }}>✓{safe}</span>}
+          {removed > 0 && <Delta text={`−${removed}`} color="#22c55e" />}
+          {added > 0 && <Delta text={`+${added}`} color="#f87171" />}
         </span>
       </button>
       <div
@@ -178,14 +182,32 @@ function CheckGroup({
   );
 }
 
-const ROW_COLOR = { error: "#f87171", warning: "#f5b544" };
+function Delta({ text, color }: { text: string; color: string }) {
+  return (
+    <span
+      title="Alarms since the run compared with"
+      style={{
+        color,
+        fontWeight: 600,
+        padding: "0 4px",
+        borderRadius: 4,
+        background: `color-mix(in srgb, ${color} 15%, transparent)`,
+      }}
+    >
+      {text}
+    </span>
+  );
+}
+
+const ROW_COLOR = { error: "#f87171", warning: "#f5b544", gone: "#22c55e" };
 
 function AlarmRow({ alarm, selected }: { alarm: Alarm; selected: boolean }) {
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (selected) ref.current?.scrollIntoView({ block: "nearest" });
   }, [selected]);
-  const color = ROW_COLOR[alarm.kind];
+  const gone = alarm.status === "gone";
+  const color = gone ? ROW_COLOR.gone : ROW_COLOR[alarm.kind];
   const file = alarm.file.split("/").pop() ?? alarm.file;
 
   return (
@@ -194,8 +216,9 @@ function AlarmRow({ alarm, selected }: { alarm: Alarm; selected: boolean }) {
       data-alarm={alarm.id}
       data-where={`${file}:${alarm.line}`}
       data-selected={selected}
+      data-status={alarm.status ?? undefined}
       onClick={() => openAlarm(alarm)}
-      title="Show it in the code"
+      title={gone ? "Gone since the run compared with: show where it was" : "Show it in the code"}
       style={{
         display: "flex",
         flexDirection: "column",
@@ -216,12 +239,14 @@ function AlarmRow({ alarm, selected }: { alarm: Alarm; selected: boolean }) {
         <span style={{ fontFamily: MONO, color: "var(--color-accent)" }}>
           {file}:{alarm.line}
         </span>
-        <IssueBadge kind={alarm.kind} />
+        {gone ? <AlarmStatusBadge status="gone" /> : <IssueBadge kind={alarm.kind} />}
+        {alarm.status === "new" && <AlarmStatusBadge status="new" />}
       </span>
       {alarm.messages && (
         <span
           style={{
-            color: "var(--text-secondary)",
+            color: gone ? "var(--text-muted)" : "var(--text-secondary)",
+            textDecoration: gone ? "line-through" : "none",
             wordBreak: "break-word",
             display: "-webkit-box",
             WebkitLineClamp: selected ? undefined : 2,
