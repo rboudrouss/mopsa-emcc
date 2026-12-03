@@ -56,7 +56,7 @@ export const EXAMPLES: Example[] = [
     file: "loop.u",
     source: loopU,
     lesson:
-      "Intervals keep i and j apart, i ∈ [10, 20] and j ∈ [10, 20], and cannot prove i == j after the loop. It needs the relation i ≤ j through the loop: octagons have it, linear equalities do not.",
+      "Intervals bound i and j separately, i ∈ [10, 20] and j ∈ [10, 20], so they cannot prove i == j after the loop. The proof needs the relation i ≤ j through the loop. Octagons keep it, linear equalities do not.",
     steps: [
       { label: "Intervals", settings: INTERVALS, alarms: 1 },
       { label: "Linear equalities", settings: EQUALITIES, alarms: 1 },
@@ -70,7 +70,7 @@ export const EXAMPLES: Example[] = [
     file: "difference0.u",
     source: differenceSame,
     lesson:
-      "Intervals compute i - i as [0, 100] - [0, 100] = [-100, 100]: they forget that both operands are the same value. Any relational domain knows that r == 0.",
+      "Intervals compute i - i as [0, 100] - [0, 100] = [-100, 100], because they do not know that both operands are the same value. Any relational domain proves r == 0.",
     steps: [
       { label: "Intervals", settings: INTERVALS, alarms: 1 },
       { label: "Linear equalities", settings: EQUALITIES, alarms: 0 },
@@ -83,7 +83,7 @@ export const EXAMPLES: Example[] = [
     file: "difference1.u",
     source: differenceCopy,
     lesson:
-      "Here r = j - i relates three variables, which octagons (±x ± y ≤ c) cannot express, so they lose r == 0. Linear equalities or polyhedra keep it.",
+      "r = j - i relates three variables. Octagons (±x ± y ≤ c) cannot express that, so they lose r == 0. Linear equalities and polyhedra keep it.",
     steps: [
       { label: "Intervals", settings: INTERVALS, alarms: 1 },
       { label: "Octagons", settings: OCTAGONS, alarms: 1 },
@@ -98,7 +98,7 @@ export const EXAMPLES: Example[] = [
     file: "max.u",
     source: max,
     lesson:
-      "Intervals only know r ∈ [0, 100]. Proving r ≥ i and r ≥ j takes inequalities between variables: octagons are enough, linear equalities are not.",
+      "Intervals only know r ∈ [0, 100]. Proving r ≥ i and r ≥ j takes inequalities between variables. Octagons have them, linear equalities do not.",
     steps: [
       { label: "Intervals", settings: INTERVALS, alarms: 2 },
       { label: "Linear equalities", settings: EQUALITIES, alarms: 2 },
@@ -112,7 +112,7 @@ export const EXAMPLES: Example[] = [
     file: "loop_break0.u",
     source: loopBreak,
     lesson:
-      "The loop ends at the break (i = 42) or at its bound (i = 100), and intervals join the two into [42, 100]. Congruences find i ≡ 42 mod 58, that is {42, 100}; keeping the branches apart keeps both exits exact.",
+      "The loop ends at the break (i = 42) or at its bound (i = 100), and intervals join the two into [42, 100]. Congruences find i ≡ 42 mod 58, that is {42, 100}. Keeping the branches apart also keeps both exits exact.",
     steps: [
       { label: "Intervals", settings: INTERVALS, alarms: 1 },
       { label: "Intervals, congruences", settings: preset("domains:universal:congruences"), alarms: 0 },
@@ -126,7 +126,7 @@ export const EXAMPLES: Example[] = [
     file: "loop_break1.u",
     source: loopBreakSteps,
     lesson:
-      "With steps of 1 to 3, the exits are i = 42 and i ∈ [100, 102]: no congruence holds any more. Keeping the branches apart still separates the two exits.",
+      "With steps of 1 to 3, the exits are i = 42 and i ∈ [100, 102], and no congruence holds. Keeping the branches apart still separates the two exits.",
     steps: [
       { label: "Intervals", settings: INTERVALS, alarms: 1 },
       { label: "Intervals, congruences", settings: preset("domains:universal:congruences"), alarms: 1 },
@@ -140,7 +140,7 @@ export const EXAMPLES: Example[] = [
     file: "str_double.u",
     source: strDouble,
     lesson:
-      "The string length domain gives |s| and |t| an interval each, unbounded here. Proving |t| == 2 * |s| takes the lengths into a relational domain: the two domains together prove it.",
+      "The string length domain gives |s| and |t| an interval each, unbounded here. Proving |t| == 2 * |s| needs the lengths in a relational domain, so only the two domains together prove it.",
     steps: [
       { label: "String sets", settings: INTERVALS, alarms: 1 },
       { label: "String lengths", settings: config(stringLength), alarms: 1 },
@@ -181,7 +181,7 @@ export const EXAMPLES: Example[] = [
     file: "loop.py",
     source: loopPy,
     lesson:
-      "After a range of step 2 up to j, the last i is j - 2 or j - 1. Intervals give i and j apart; the relational domain proves the bounds of i in terms of j.",
+      "After a range of step 2 up to j, the last i is j - 2 or j - 1. Intervals bound i and j separately. The relational domain bounds i in terms of j.",
     steps: [
       { label: "Values", settings: preset("values.json"), alarms: 1 },
       { label: "Values, relations", settings: preset("values-relational.json"), alarms: 0 },
@@ -207,7 +207,7 @@ export const EXAMPLES: Example[] = [
     file: "attributes.py",
     source: attributes,
     lesson:
-      "a.x exists only if the random branch was taken: the AttributeError Mopsa reports is a real bug, found with every configuration.",
+      "a.x exists only if the random branch was taken. The AttributeError that Mopsa reports is a real bug, found with every configuration.",
     steps: [
       { label: "Values", settings: preset("values.json"), alarms: 1 },
       { label: "Types", settings: preset("types.json"), alarms: 1 },
@@ -215,12 +215,12 @@ export const EXAMPLES: Example[] = [
   },
   {
     id: "fspath",
-    title: "os.fspath, written again",
+    title: "A hand-written os.fspath",
     lang: "python",
     file: "fspath.py",
     source: fspath,
     lesson:
-      "Path.__fspath__ returns 42, neither str nor bytes, so fspath(Path()) raises TypeError: a real bug, which Mopsa finds through isinstance and hasattr.",
+      "Path.__fspath__ returns 42, which is neither str nor bytes, so fspath(Path()) raises TypeError. This is a real bug, and Mopsa finds it through isinstance and hasattr.",
     steps: [
       { label: "Values", settings: preset("values.json"), alarms: 1 },
       { label: "Types", settings: preset("types.json"), alarms: 1 },

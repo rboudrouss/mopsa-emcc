@@ -22,8 +22,8 @@ export function ExamplesPanel() {
     <div style={{ display: "flex", flexDirection: "column", paddingBottom: 16 }}>
       <Header>Examples</Header>
       <p style={{ ...TEXT, padding: "0 16px 6px" }}>
-        What each abstract domain proves, and what it misses. An example opens in examples/ of the Files panel with
-        its first configuration; switch to the next ones and watch the alarms change.
+        Small programs analysed with several abstract domains, to compare what each one proves. An example opens in examples/ of the
+        Files panel with its first configuration. Pick another configuration to see the alarms change.
       </p>
 
       {LANGUAGES.map(([lang, label]) => (
