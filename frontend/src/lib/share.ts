@@ -11,7 +11,9 @@ import type { FileTreeNode, WorkspaceMode } from "./types";
  * analysis without any server. The fragment never reaches the server. The
  * query adds what is fetched again rather than carried (?open=SPEC, a
  * repository's folder or an archive; ?file=NAME the one opened in it) and
- * how the page opens (?temp: a temporary session, ?embed: embedded).
+ * how the page opens (?embed: embedded; ?temp, a temporary session, which
+ * every link now opens anyway). A link opens in a temporary session, its
+ * files never written into the visitor's (lib/session.ts, lib/keep.ts).
  */
 
 /** The analysis settings a link carries. */
@@ -127,22 +129,17 @@ export function collectShared(paths: string[], settings: boolean): Shared {
 
 /**
  * A link to the page with these files (none: no fragment), the folders it
- * opens from their source (?open=SPEC each, ?file=NAME the one shown), a
- * temporary session (?temp, first).
+ * opens from their source (?open=SPEC each, ?file=NAME the one shown).
  */
 export async function shareUrl(
   shared: Shared | null,
   base = location.origin + location.pathname,
-  opens: { open: string[]; file?: string; temp?: boolean } = { open: [] },
+  opens: { open: string[]; file?: string } = { open: [] },
 ): Promise<string> {
   const url = new URL(base);
   for (const p of ["open", "file", "temp", "embed"]) url.searchParams.delete(p);
   for (const o of opens.open) url.searchParams.append("open", o);
   if (opens.open.length && opens.file) url.searchParams.set("file", opens.file);
-  if (opens.temp) {
-    const rest = url.searchParams.toString();
-    url.search = `?temp${rest ? `&${rest}` : ""}`;
-  }
   if (!shared || (shared.files.length === 0 && !shared.settings)) {
     url.hash = "";
     return url.href;

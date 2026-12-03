@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { HourglassIcon } from "lucide-react";
-import { keepAndLeave } from "@/lib/keep";
-import { embedded, temporary } from "@/lib/session";
+import { LinkActions } from "./LinkActions";
+import { embedded, fromLink, temporary } from "@/lib/session";
 
 /**
- * The top bar's sign of a temporary session (?temp): clicked, what it means
- * and a button that keeps its files (lib/keep.ts). Not in an embed.
+ * The top bar's sign of a temporary session (a link, ?temp): clicked, what
+ * it means and its ways out (LinkActions). Not in an embed.
  */
 export function TemporaryBadge({ compact }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -35,16 +35,12 @@ export function TemporaryBadge({ compact }: { compact?: boolean }) {
       {open && (
         <div className="temporary-popover" role="dialog" aria-label="Temporary session">
           <p>
-            Nothing is saved in this browser, and closing the page loses the changes. Your own
-            files are left as they are.
+            {fromLink ? "Opened from a link: nothing" : "Nothing"} is saved in this browser, and
+            closing the page loses the changes. Your own files are left as they are.
           </p>
-          <button
-            className="keep"
-            onClick={keepAndLeave}
-            title="Copy these files into your workspace, and leave the session"
-          >
-            Keep these files
-          </button>
+          <div className="temporary-actions">
+            <LinkActions />
+          </div>
         </div>
       )}
     </div>

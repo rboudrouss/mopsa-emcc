@@ -41,6 +41,13 @@ export function LinkBanners({ linkOpened }: { linkOpened: boolean }) {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, []);
+  // (another link pasted in this page's address bar: opened as this one)
+  useEffect(() => {
+    if (embedded) return;
+    const reopen = () => location.hash.startsWith("#share=") && location.reload();
+    window.addEventListener("hashchange", reopen);
+    return () => window.removeEventListener("hashchange", reopen);
+  }, []);
 
   return (
     <div style={{ gridColumn: "1 / -1" }}>

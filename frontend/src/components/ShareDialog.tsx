@@ -20,9 +20,9 @@ import type { OpenedFolder } from "@/lib/types";
  * current file, its workspace or all the files, the analysis settings, the
  * folders opened from a repository or an archive (?open=SPEC: their files
  * then left out, the current one ?file=NAME), others for the link only (a
- * GitHub repository pinned to its last commit by default), a temporary
- * session (?temp: by default when it opens folders; an embed always is
- * one). A warning when the link is too long, and (i) buttons that tell more.
+ * GitHub repository pinned to its last commit by default). Either opens in
+ * a temporary session (lib/session.ts). A warning when the link is too
+ * long, and (i) buttons that tell more.
  */
 
 const plural = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
@@ -64,8 +64,6 @@ export function ShareDialog({ close }: { close: () => void }) {
   const opened = recorded.filter((o) => paths.some((p) => under(p, o.folder)));
 
   const [embed, setEmbed] = useState(false);
-  // (a temporary session, chosen: else when the link opens folders)
-  const [temp, setTemp] = useState<boolean | null>(null);
   const [file, setFile] = useState(active !== "");
   const [ws, setWs] = useState(workspace !== null);
   const [all, setAll] = useState(false);
@@ -98,7 +96,6 @@ export function ShareDialog({ close }: { close: () => void }) {
   const opens = [...opened.map(openSource), ...openExtra].filter((s) => openChecked.has(s));
   const shownFile =
     activeFolder && (file || ws || all) ? active.slice(activeFolder.length + 1) : undefined;
-  const temporary = embed || (temp ?? opens.length > 0);
   const text = embed ? embedCode(embedUrl(link)) : link;
 
   const copy = (t: string) =>
@@ -108,13 +105,12 @@ export function ShareDialog({ close }: { close: () => void }) {
     ) ?? Promise.resolve(false);
 
   // The link made again, and copied
-  const key = JSON.stringify([shared, settings, opens, shownFile, embed, temporary]);
+  const key = JSON.stringify([shared, settings, opens, shownFile, embed]);
   useEffect(() => {
     let current = true;
     shareUrl(collectShared(shared, settings), undefined, {
       open: opens,
       file: shownFile,
-      temp: temporary && !embed,
     }).then(async (u) => {
       if (!current) return;
       setLink(u);
@@ -253,34 +249,10 @@ export function ShareDialog({ close }: { close: () => void }) {
         <More
           more={
             <p>
-              The visitor's own files and settings stay untouched, and closing the page forgets the
-              session. A button lets them keep its files. An embed is always temporary.
-            </p>
-          }
-        >
-          <label>
-            <input
-              type="checkbox"
-              checked={temporary}
-              disabled={embed}
-              onChange={(e) => setTemp(e.target.checked)}
-            />
-            <span>
-              Temporary session{" "}
-              <span className="muted">
-                {embed ? "always, for an embed" : "nothing saved in the visitor's browser"}
-              </span>
-            </span>
-          </label>
-        </More>
-
-        <More
-          more={
-            <p>
-              Opening the link copies the files into the visitor's browser, unless the session is
-              temporary. A file whose path they already use with another text is renamed, as{" "}
-              <code>a_1.c</code> or a folder <code>w_2/</code>. A C or C+Python analysis reads
-              every file of its workspace: share the workspace for it to run the same.
+              The link opens these files in a temporary session: the visitor's own files and
+              settings stay untouched, and a banner lets them keep a copy. A C or C+Python
+              analysis reads every file of its workspace: share the workspace for it to run the
+              same. A file outside any workspace is analysed on its own.
             </p>
           }
         >
@@ -329,7 +301,7 @@ export function ShareDialog({ close }: { close: () => void }) {
             <p>
               The link sets the configuration shown (its preset, or its text when edited), the
               options that differ from their defaults and the Python entry point. They replace the
-              visitor's, only for the session when it is temporary.
+              visitor's, only for the session.
             </p>
           }
         >

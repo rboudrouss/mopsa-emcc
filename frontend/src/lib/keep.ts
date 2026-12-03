@@ -10,13 +10,14 @@ import { findByPath, findFirstFile, genId, getAllFilePaths, getNodePath, sortNod
 import type { FileTreeNode } from "./types";
 
 /**
- * A temporary session's files kept (?temp, its banner's "Keep these
- * files"): written into the visitor's saved state, each folder at the root
- * under its name or, when the visitor's of that name holds other files,
- * NAME_2...; a file at the root whose name the visitor uses with another
- * text renamed N_1.c. Its workspaces, the folders it opened, its analysis
- * settings and the file open in it come along. Returns what to tell once
- * the page is loaded again without the link.
+ * A temporary session's files kept (a link's, ?temp; "Keep a copy" of its
+ * banner): written into the visitor's saved state, as they are or all in
+ * one workspace (keepIn), each folder at the root under its name or, when
+ * the visitor's of that name holds other files, NAME_2...; a file at the
+ * root whose name the visitor uses with another text renamed N_1.c. Its
+ * workspaces, the folders it opened, its analysis settings and the file
+ * open in it come along. Returns what to tell once the page is loaded
+ * again without the link.
  */
 
 // The saved state of a visitor who has none: the examples
@@ -63,8 +64,43 @@ function insertPath(tree: FileTreeNode[], path: string, folder: boolean): string
 const same = (a: string | undefined, b: string) =>
   a !== undefined && a.replace(/\n$/, "") === b.replace(/\n$/, "");
 
-export function keepTemporary(): { kept: number; told: string[] } {
-  const session = toPersisted(stateToSave(useAppStore.getState()));
+/** Where the files go: as they are, or all in one workspace. */
+export type Keep = "as-is" | "workspace";
+
+/**
+ * The workspace the session's files go in: its folder when it has only
+ * that one, else one named after the file open in it.
+ */
+export function keepIn(): { name: string; wrap: boolean } {
+  const { fileTree, activeFile } = useAppStore.getState();
+  if (fileTree.length === 1 && fileTree[0].children) return { name: fileTree[0].name, wrap: false };
+  const active = (activeFile && getNodePath(fileTree, activeFile)) || "files";
+  return { name: active.split("/").pop()!.replace(/\.[^.]*$/, ""), wrap: true };
+}
+
+// The session with all its files in one workspace
+function inWorkspace(session: PersistedState): PersistedState {
+  const { name, wrap } = keepIn();
+  if (!wrap)
+    return {
+      ...session,
+      fileTree: session.fileTree.map((n) => ({ ...n, isWorkspace: true })),
+    };
+  const prefix = (p: string) => `${name}/${p}`;
+  return {
+    ...session,
+    fileTree: [{ id: genId(), name, isWorkspace: true, children: session.fileTree }],
+    fileContents: Object.fromEntries(
+      Object.entries(session.fileContents).map(([p, t]) => [prefix(p), t]),
+    ),
+    pyEntryPoint: session.pyEntryPoint && "/" + prefix(session.pyEntryPoint.replace(/^\//, "")),
+    opened: session.opened?.map((o) => ({ ...o, folder: prefix(o.folder) })),
+  };
+}
+
+export function keepTemporary(where: Keep = "as-is"): { kept: number; told: string[] } {
+  const asIs = toPersisted(stateToSave(useAppStore.getState()));
+  const session = where === "workspace" ? inWorkspace(asIs) : asIs;
   const user = readPersisted() ?? defaults();
   const tree: FileTreeNode[] = JSON.parse(JSON.stringify(user.fileTree));
   const contents = { ...user.fileContents };
@@ -167,15 +203,26 @@ export const KEPT_KEY = "mopsa-kept";
 /** Whether the page is being left for the kept files (no question then). */
 export let leaving = false;
 
+/** The page loaded again without the link: the visitor's own files. */
+export function leave() {
+  location.replace(withoutLink());
+}
+
 /**
  * The session's files kept, then the page loaded again without the link,
  * what was kept told there (components/LinkBanners.tsx).
  */
-export function keepAndLeave() {
+export function keepAndLeave(where: Keep = "as-is") {
   let told: string;
   try {
-    const r = keepTemporary();
-    told = [`Kept ${r.kept} files in this browser`, ...r.told].join(". ");
+    const r = keepTemporary(where);
+    const files = `${r.kept} file${r.kept === 1 ? "" : "s"}`;
+    told = [
+      where === "workspace"
+        ? `Kept ${files} in this browser, in the workspace ${keepIn().name}/`
+        : `Kept ${files} in this browser`,
+      ...r.told,
+    ].join(". ");
   } catch (e) {
     told = `Not all the files were kept (${(e as Error).message})`;
   }

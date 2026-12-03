@@ -1,21 +1,21 @@
 import { create } from "zustand";
 import { readFile, setCodeFilePath } from "./mopsa-client";
 import { fetchProject, isSource, openable, type RemoteFile } from "./remote";
-import { temporary } from "./session";
+import { fromLink } from "./session";
 import { applySettings, importShared, readShared } from "./share";
 import { useAppStore } from "./store";
 import { findByPath, getAllFilePaths, getDescendantFiles, getNodePath } from "./tree";
 import type { FileTreeNode } from "./types";
 
 /**
- * Opens what the page's link brings: the files of its fragment (#share=),
- * the folders of ?open=SPEC (a GitHub repository or one of its folders, or
- * an archive's URL), each a workspace at the root named after it (NAME_2...
- * when the visitor's folder of that name holds other files, told), the file
+ * Opens what the page's link brings, in a temporary session (lib/session.ts)
+ * whose examples make way for it: the files of its fragment (#share=), the
+ * folders of ?open=SPEC (a GitHub repository or one of its folders, or an
+ * archive's URL), each a workspace at the root named after it (NAME_2...
+ * when another folder of that name holds other files, told), the file
  * ?file=NAME names in them, else the link's own, else the first source; the
- * link's analysis settings last. The URL is then cleaned, unless the
- * session is temporary (its files fetched again at each load). A temporary
- * session's examples make way for the link's files.
+ * link's analysis settings last. The URL stays: loading the page again opens
+ * the link as it was sent.
  */
 
 const params = new URLSearchParams(location.search);
@@ -37,10 +37,6 @@ export const useLinkStatus = create<{
 }));
 const status = (s: Partial<ReturnType<typeof useLinkStatus.getState>>) =>
   useLinkStatus.setState(s);
-
-/** Whether the link brought anything to open. */
-export const hasLink = () =>
-  location.hash.startsWith("#share=") || openedSpecs.length > 0;
 
 /**
  * The folder at the root where a link's files go: NAME, else NAME_2... when
@@ -103,16 +99,8 @@ function importFolder({
   return { to, paths: files.map((f) => `${to}/${f.path}`) };
 }
 
-function forget() {
-  if (temporary) return;
-  const p = new URLSearchParams(location.search);
-  p.delete("open");
-  p.delete("file");
-  history.replaceState(null, "", location.pathname + (p.size ? `?${p}` : ""));
-}
-
 export async function openLink(presets: shareData): Promise<void> {
-  if (!hasLink()) return;
+  if (!fromLink) return;
   const shared = await readShared();
   const fetched: Awaited<ReturnType<typeof fetchFolder>>[] = [];
   for (const spec of openedSpecs)
@@ -123,10 +111,10 @@ export async function openLink(presets: shareData): Promise<void> {
     }
   status({ progress: null });
 
-  // (a temporary session: the examples, untouched, make way for the link's
-  // files; the editor on no file until one is opened)
+  // (the examples, untouched, make way for the link's files; the editor on
+  // no file until one is opened)
   const sharedFiles = shared?.files.length ?? 0;
-  if (temporary && (sharedFiles || fetched.length)) {
+  if (sharedFiles || fetched.length) {
     const s = useAppStore.getState();
     s.deleteNodes(s.fileTree.map((n) => n.id));
     setCodeFilePath("/.mopsa-none");
@@ -155,6 +143,4 @@ export async function openLink(presets: shareData): Promise<void> {
     if (node) s.selectFile(node.id);
   }
   if (shared?.settings) applySettings(shared.settings, presets, moved);
-  if (!temporary) history.replaceState(null, "", location.pathname + location.search);
-  if (opened.length) forget();
 }
