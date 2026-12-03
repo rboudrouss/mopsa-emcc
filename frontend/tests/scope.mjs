@@ -50,7 +50,7 @@ async function fresh(seed = null) {
   return page;
 }
 const treeItem = (page, name) => page.locator('[role="tree"]').getByText(name, { exact: true }).first();
-const scope = (page) => page.locator("text=/^analysed:/").first().innerText();
+const scope = (page) => page.locator("text=/^analysed /").first().innerText();
 // The files of the last run started after `from`, once over.
 async function lastRun(page, from) {
   await page.waitForFunction((from) => window.__runs.length > from && window.__runs.at(-1).done, from);
@@ -66,7 +66,7 @@ const loaded = async (page) => {
 // ── A new file at the root ────────────────────────────────────────────────────
 let page = await fresh();
 await loaded(page);
-check((await scope(page)) === "analysed: workspace c-single", "an example: its workspace");
+check((await scope(page)) === "analysed with workspace c-single", "an example: its workspace");
 const below = await treeItem(page, "example.u").boundingBox();
 await page.mouse.click(below.x + 40, below.y + 120, { button: "right" });
 await page.getByText("New File", { exact: true }).click();
@@ -81,7 +81,7 @@ await page.keyboard.press("Control+A");
 await page.keyboard.type("int main(void) { int x = 1 / 0; return x; }\n");
 let files = await lastRun(page, from);
 check(JSON.stringify(files) === '["/bla.c"]', `alone: ${files.join(" ")}`);
-check((await scope(page)) === "analysed: bla.c alone", "told beside the tabs");
+check((await scope(page)) === "analysed alone", "told beside the tabs");
 await page.waitForSelector("text=/^1 issue$/i");
 check(true, "its division by zero found");
 const base = JSON.parse(await page.evaluate(() => localStorage.getItem("mopsa-state")));
@@ -104,7 +104,7 @@ from = await runs(page);
 await treeItem(page, "x.c").click();
 files = await lastRun(page, from);
 check(JSON.stringify(files) === '["/dir/x.c"]', `a plain folder's file alone: ${files.join(" ")}`);
-check((await scope(page)) === "analysed: x.c alone", "told");
+check((await scope(page)) === "analysed alone", "told");
 from = await runs(page);
 await treeItem(page, "bla.py").click();
 files = await lastRun(page, from);
@@ -132,7 +132,7 @@ from = await runs(page);
 await treeItem(page, "pmain.c").click();
 files = await lastRun(page, from);
 check(JSON.stringify(files) === '["/proj","/proj/plib.c","/proj/pmain.c"]', `the imported folder a workspace: ${files.join(" ")}`);
-check((await scope(page)) === "analysed: workspace proj", "told");
+check((await scope(page)) === "analysed with workspace proj", "told");
 await page.close();
 
 await browser.close();

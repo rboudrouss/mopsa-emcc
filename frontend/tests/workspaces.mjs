@@ -87,7 +87,7 @@ async function markOn(page, line) {
   await page.keyboard.press("Escape");
   return text.replace(/\s+/g, " ");
 }
-const scope = (page) => page.locator("text=/^analysed:/").first().innerText();
+const scope = (page) => page.locator("text=/^analysed /").first().innerText();
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("mopsa-state") ?? "null"));
 
 // The visitor's saved state, with these files at the root (or in folders)
@@ -161,8 +161,8 @@ await loaded(page);
 await open(page, "bla.c");
 check((await marks(page)) === 1, "bla.c: one orange mark");
 let message = await markOn(page, 1);
-check(/stack\.h is read, but stack\.c is not\. Put this file in a workspace with stack\.c/.test(message), `its message: ${message}`);
-check((await scope(page)).startsWith("analysed: bla.c alone"), "analysed alone, told");
+check(/Mopsa reads stack\.h but not stack\.c\. Put this file and stack\.c in a workspace/.test(message), `its message: ${message}`);
+check((await scope(page)).startsWith("analysed alone"), "analysed alone, told");
 check(await page.locator(".scope-hint").isVisible(), "a workspace suggested beside the tabs");
 check(!(await page.getByText("Invalid memory access").count()), "stack.c's bug not seen");
 await page.locator(".monaco-editor .view-lines").click();
@@ -174,22 +174,22 @@ await page.keyboard.press("Enter");
 await page.waitForFunction((f) => window.__runs.length > f && window.__runs.at(-1).done, from);
 const files = await page.evaluate(() => window.__runs.at(-1).files);
 check(JSON.stringify(files) === '["/bla","/bla/stack.c","/bla/bla.c"]', `the quick fix: a workspace bla, analysed together: ${files.join(" ")}`);
-check((await scope(page)) === "analysed: workspace bla", "told");
+check((await scope(page)) === "analysed with workspace bla", "told");
 check((await marks(page)) === 0, "no mark left");
 await page.getByText("Invalid memory access").first().waitFor();
 check(true, "stack.c's bug found");
 
 await open(page, "inc.c");
 message = await markOn(page, 2);
-check(message.includes("Not found: absent.h. Mopsa: 'absent.h' file not found."), `#include "absent.h": ${message}`);
+check(message.includes("'absent.h' file not found."), `#include "absent.h": ${message}`);
 check((await marks(page)) === 1, "#include <stdio.h> not marked");
 await open(page, "imp.py");
 check((await marks(page)) === 1, "imp.py: one mark, none on random, os and math (stubs)");
 message = await markOn(page, 2);
-check(message.includes("Not found: absent. Mopsa: module absent not found."), `import absent: ${message}`);
+check(message.includes("Module absent not found."), `import absent: ${message}`);
 await open(page, "app.py");
 message = await markOn(page, 1);
-check(message.includes("Not found: absentmod. Mopsa looks for absentmod.py"), `C+Python, import absentmod: ${message}`);
+check(message.includes("absentmod not found. Mopsa looks for absentmod.py"), `C+Python, import absentmod: ${message}`);
 check((await marks(page)) === 1, "import mymod (a C module) not marked");
 await page.close();
 
@@ -237,7 +237,7 @@ check(
   state.fileContents["exo1.c"] === exo && state.fileContents["mine.c"] && state.fileContents["c-single/example.c"],
   `Keep a copy, at the root: ${Object.keys(state.fileContents).join(" ")}`,
 );
-await page.waitForFunction(() => /^analysed: exo1\.c alone/.test(document.body.innerText.match(/analysed:[^\n]*/)?.[0] ?? ""));
+await page.waitForFunction(() => /^analysed alone/.test(document.body.innerText.match(/analysed [^\n]*/)?.[0] ?? ""));
 check(true, "the kept file open, analysed alone");
 
 const again = await page.evaluate(() => localStorage.getItem("mopsa-state"));

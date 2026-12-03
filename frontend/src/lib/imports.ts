@@ -46,6 +46,7 @@ interface Target {
 
 const dirOf = (p: string) => (p.includes("/") ? p.slice(0, p.lastIndexOf("/")) : "");
 const baseOf = (p: string) => p.slice(p.lastIndexOf("/") + 1);
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const join = (dir: string, p: string) => (dir ? `${dir}/${p}` : p);
 
 function normalize(path: string): string | null {
@@ -204,12 +205,12 @@ export function importNotes(args: {
   const missing = missingInOutput(output, wsPath ?? "").filter((m) => m.path === path);
   const missingAt = (line: number) => missing.find((m) => m.line === line);
 
-  const notFound = (t: Target, said: string, more = "", together: string[] = []) =>
+  const notFound = (t: Target, text: string, more = "", together: string[] = []) =>
     notes.push({
       line: t.line,
       startColumn: t.startColumn,
       endColumn: t.endColumn,
-      message: `Not found: ${t.name}. ${said}.${more}`,
+      message: `${text}.${more}`,
       notFound: true,
       together,
     });
@@ -227,7 +228,7 @@ export function importNotes(args: {
     for (const t of cIncludes(text)) {
       const said = missingAt(t.line);
       if (said) {
-        notFound(t, `Mopsa: ${said.said}`);
+        notFound(t, capitalize(said.said));
         continue;
       }
       if (workspace) continue;
@@ -238,10 +239,10 @@ export function importNotes(args: {
       hint(
         t,
         c
-          ? `Analysed on its own: ${baseOf(header)} is read, but ${baseOf(c)} is not. ` +
-              `Put this file in a workspace with ${baseOf(c)} to analyse them together.`
-          : `Analysed on its own: ${baseOf(header)} is read, but no other .c file is. ` +
-              `Put this file in a workspace for a multi-file analysis.`,
+          ? `This file is analysed on its own. Mopsa reads ${baseOf(header)} but not ${baseOf(c)}. ` +
+              `Put this file and ${baseOf(c)} in a workspace to analyse them together.`
+          : `This file is analysed on its own. Mopsa reads ${baseOf(header)} but no other .c file. ` +
+              `Put the files in a workspace for a multi-file analysis.`,
         c ? [header, c] : [header],
       );
     }
@@ -276,10 +277,10 @@ export function importNotes(args: {
         notFound(
           t,
           said
-            ? `Mopsa: ${said}`
-            : `Mopsa looks for ${rel}.py and ${rel}/__init__.py ${wsPath ? `in ${wsPath}/` : "at the root"}, and in its stubs`,
+            ? capitalize(said)
+            : `${t.name} not found. Mopsa looks for ${rel}.py and ${rel}/__init__.py ${wsPath ? `in ${wsPath}/` : "at the root"}, and in its stubs`,
           elsewhere && !workspace
-            ? ` Outside a workspace, modules are looked up at the root: put this file in a workspace with ${elsewhere} to analyse them together.`
+            ? ` Outside a workspace, Mopsa looks for modules at the root. Put this file and ${elsewhere} in a workspace to analyse them together.`
             : "",
           elsewhere && !workspace ? [elsewhere] : [],
         );
@@ -288,8 +289,8 @@ export function importNotes(args: {
       if (workspace || !local) continue;
       hint(
         t,
-        `In no workspace: put this file in a workspace with ${baseOf(local)} to analyse them together. ` +
-          `(Mopsa finds ${baseOf(local)} at the root, but the root is not meant for multi-file analyses.)`,
+        `This file is in no workspace. Mopsa finds ${baseOf(local)} at the root, but files at the root are meant to be analysed one by one. ` +
+          `Put this file and ${baseOf(local)} in a workspace to analyse them together.`,
         [local],
       );
     }
@@ -301,7 +302,7 @@ export function importNotes(args: {
         line: m.line,
         startColumn: m.startColumn,
         endColumn: Math.max(m.endColumn, m.startColumn + 1),
-        message: `Not found: ${m.name}. Mopsa: ${m.said}.`,
+        message: `${capitalize(m.said)}.`,
         notFound: true,
         together: [],
       });

@@ -68,7 +68,7 @@ export function CenterPane({ resolvedTheme, hideTabBar }: CenterPaneProps) {
             active={activeTab === "config"}
             onClick={() => setActiveTab("config")}
           />
-          <AnalysisScope workspacePath={workspacePath} fileName={fileName} />
+          <AnalysisScope workspacePath={workspacePath} />
           <div style={{ flex: 1 }} />
           {activeTab === "source" && <OverlayToggles />}
         </div>
@@ -127,13 +127,7 @@ export function CenterPane({ resolvedTheme, hideTabBar }: CenterPaneProps) {
   );
 }
 
-function AnalysisScope({
-  workspacePath,
-  fileName,
-}: {
-  workspacePath: string | null;
-  fileName: string;
-}) {
+function AnalysisScope({ workspacePath }: { workspacePath: string | null }) {
   const grouped = useImportNotes().filter((n) => !n.notFound && !workspacePath);
   const requestReveal = useEditorNav((s) => s.requestReveal);
   return (
@@ -151,12 +145,11 @@ function AnalysisScope({
         title={
           workspacePath
             ? "Analysed with the other files of its workspace"
-            : "In no workspace: analysed on its own. Put files in a workspace to analyse them together."
+            : "Not in a workspace, so analysed on its own. Put files in a workspace to analyse them together."
         }
         style={{ overflow: "hidden", textOverflow: "ellipsis" }}
       >
-        analysed:{" "}
-        {workspacePath ? `workspace ${workspacePath}` : `${fileName} alone`}
+        {workspacePath ? `analysed with workspace ${workspacePath}` : `analysed alone`}
       </span>
       {grouped.length > 0 && (
         <button
