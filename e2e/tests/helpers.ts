@@ -14,37 +14,30 @@ export async function load(page: Page, url = "") {
   await expect(page.locator(".monaco-editor").first()).toBeVisible();
 }
 
-/** The results of the analysis shown, once it is over, other than `stale`. */
-export async function result(page: Page, stale?: Result): Promise<Result> {
-  const handle = await page.waitForFunction(
-    (stale) => {
-      const spans = [...document.querySelectorAll("span")];
-      if (spans.some((s) => s.textContent === "Analysis failed, see Raw output below"))
-        return {
-          failed:
-            spans.find((s) => s.textContent === "Analysis failed, see Raw output below")?.nextElementSibling
-              ?.textContent ?? "",
-          total: 0,
-          safe: 0,
-          warnings: 0,
-          errors: 0,
-        };
-      const tile = (label: string) =>
-        spans.find((s) => s.textContent === label)?.previousElementSibling?.textContent ?? null;
-      const time = tile("Time");
-      if (!time || time === "—") return null;
-      const r = {
-        failed: null,
-        total: Number(tile("Total")),
-        safe: Number(tile("Safe")),
-        warnings: Number(tile("Warnings")),
-        errors: Number(tile("Errors")),
-      };
-      return stale && JSON.stringify(r) === JSON.stringify(stale) ? null : r;
-    },
-    stale,
-    { timeout: 3 * 60 * 1000, polling: 250 },
-  );
+function shownInPage(): Result | null {
+  const spans = [...document.querySelectorAll("span")];
+  const failure = spans.find((s) => s.textContent === "Analysis failed, see Raw output below");
+  if (failure)
+    return { failed: failure.nextElementSibling?.textContent ?? "", total: 0, safe: 0, warnings: 0, errors: 0 };
+  const tile = (label: string) =>
+    spans.find((s) => s.textContent === label)?.previousElementSibling?.textContent ?? null;
+  const time = tile("Time");
+  if (!time || time === "—") return null;
+  return {
+    failed: null,
+    total: Number(tile("Total")),
+    safe: Number(tile("Safe")),
+    warnings: Number(tile("Warnings")),
+    errors: Number(tile("Errors")),
+  };
+}
+
+/** The results of the analysis shown now, null if none. */
+export const shown = (page: Page) => page.evaluate(shownInPage);
+
+/** The results of the analysis shown, once it is over. */
+export async function result(page: Page): Promise<Result> {
+  const handle = await page.waitForFunction(shownInPage, undefined, { timeout: 3 * 60 * 1000, polling: 250 });
   return (await handle.jsonValue()) as Result;
 }
 

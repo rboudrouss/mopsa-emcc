@@ -12,7 +12,7 @@ test("the examples are listed", () => {
 for (const id of ids)
   test(`example ${id}: the alarms of each configuration`, async ({ page }) => {
     await load(page);
-    const initial = await result(page);
+    await result(page);
     await openExamples(page);
     const item = page.locator(`[data-example="${id}"]`);
     await item.locator("button").first().click();
@@ -25,7 +25,7 @@ for (const id of ids)
       const label = (await step.textContent()) ?? "";
       if (i > 0) await step.click();
       await expect(step).toHaveAttribute("aria-pressed", "true");
-      const r = await result(page, i === 0 ? initial : undefined);
+      const r = await result(page);
       expect.soft(r.failed, `${label}: the analysis fails`).toBeNull();
       expect.soft(alarms(r), label).toBe(expectedAlarms(label));
     }
