@@ -203,8 +203,19 @@ export const KEPT_KEY = "mopsa-kept";
 /** Whether the page is being left for the kept files (no question then). */
 export let leaving = false;
 
+let edited = false;
+
+/** The temporary session changed since its link's files came in. */
+export function markEdited() {
+  edited = true;
+}
+
+export const isEdited = () => edited;
+
 /** The page loaded again without the link: the visitor's own files. */
 export function leave() {
+  if (edited && !confirm("Go back to your files? The changes made in this session will be lost.")) return;
+  leaving = true;
   location.replace(withoutLink());
 }
 

@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { XIcon } from "lucide-react";
-import { KEPT_KEY, leaving } from "@/lib/keep";
+import { isEdited, KEPT_KEY, leaving, markEdited } from "@/lib/keep";
 import { useLinkStatus } from "@/lib/open-link";
 import { embedded, temporary } from "@/lib/session";
 import { useAppStore } from "@/lib/store";
@@ -23,20 +23,19 @@ try {
 export function LinkBanners({ linkOpened }: { linkOpened: boolean }) {
   const { progress, error, notice, dismiss } = useLinkStatus();
   const [kept, setKept] = useState(keptMessage);
-  const edited = useRef(false);
 
   // (the session changed once the link's files are in)
   useEffect(() => {
     if (!temporary || embedded || !linkOpened) return;
     return useAppStore.subscribe((s, prev) => {
       if (s.code !== prev.code || s.fileTree !== prev.fileTree || s.configText !== prev.configText)
-        edited.current = true;
+        markEdited();
     });
   }, [linkOpened]);
   useEffect(() => {
     if (!temporary || embedded) return;
     const warn = (e: BeforeUnloadEvent) => {
-      if (edited.current && !leaving) e.preventDefault();
+      if (isEdited() && !leaving) e.preventDefault();
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);

@@ -5,7 +5,8 @@
 //     saved state beside their own folder of the same name (c-single_2),
 //     and loads the page without the link, told;
 //   - a link of the first version (v1) still opens;
-//   - ?temp, as the first temporary links: the same;
+//   - ?temp, as the first temporary links: the same; Back to my files asks
+//     first only after a change;
 //   - ?open= an archive's URL (served with CORS): its sources only, in a
 //     workspace, ?file= opened, in a temporary session; the dialog lists
 //     it, puts it in a link as ?open= with &file=;
@@ -171,6 +172,35 @@ check((await saved(page)).fileTree.find((n) => n.name === "c-single_2")?.isWorks
 await waitEditor(page, "/* shared */");
 check(true, "the kept file open");
 await page.close();
+
+// ── Back to my files ──────────────────────────────────────────────────────────
+async function backToMyFiles(edit) {
+  page = await fresh();
+  const asked = [];
+  page.on("dialog", (d) => asked.push(`${d.type()}: ${d.message()}`));
+  await page.goto(temporaryLink);
+  await waitEditor(page, "/* shared */");
+  if (edit) {
+    await page.locator(".monaco-editor").first().click();
+    await page.keyboard.press("Control+End");
+    await page.keyboard.type("// changed\n");
+  }
+  await page.getByRole("button", { name: "Temporary session" }).click();
+  await page.locator(".temporary-popover").getByRole("button", { name: /Back to my files/ }).click();
+  await page.waitForURL((u) => !u.search.includes("temp"));
+  await waitEditor(page, "");
+  const back = !page.url().includes("share=");
+  await page.close();
+  return { asked, back };
+}
+let back = await backToMyFiles(false);
+check(back.back && back.asked.length === 0, `unchanged: back to my files, nothing asked (${back.asked.join(" | ")})`);
+back = await backToMyFiles(true);
+check(
+  back.asked.length === 1 && back.asked[0].startsWith("confirm: Go back to your files?"),
+  `changed: asked once before leaving (${back.asked.join(" | ")})`,
+);
+check(back.back, "changed, accepted: the page without the link");
 
 // ── ?open= an archive ─────────────────────────────────────────────────────────
 const dir = mkdtempSync(join(tmpdir(), "mopsa-share-"));
