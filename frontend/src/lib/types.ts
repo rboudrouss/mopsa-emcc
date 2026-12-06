@@ -76,6 +76,8 @@ export interface FileTreeNode {
   // Manual override of the auto-detected workspace mode.
   // Only meaningful when isWorkspace is true; undefined = auto-detect.
   mode?: WorkspaceMode;
+  // The example of the Examples panel the folder was opened from.
+  example?: string;
 }
 
 /** A folder opened by a link (?open=SPEC), which a link can open again. */

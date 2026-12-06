@@ -191,6 +191,21 @@ function locationInMessage(msg: string): PanicInfo["range"] {
   return { start, end: start };
 }
 
+/** The analysis settings of the visitor, put back when an example is left. */
+export type SavedSettings = Pick<
+  StateToSave,
+  "lang" | "optionValues" | "configByLang" | "configXL" | "customConfigs" | "pyEntryPoint"
+>;
+
+/** An example open apart from the visitor's files (lib/examples.ts). */
+export interface ExampleView {
+  id: string;
+  node: string;
+  source: string;
+  back: string | null;
+  saved: SavedSettings;
+}
+
 // ── Store interface ───────────────────────────────────────────────────────────
 
 interface AppStore {
@@ -249,6 +264,8 @@ interface AppStore {
 
   // ── Folders opened by a link (?open=) ────────────────────────────────────
   opened: OpenedFolder[];
+
+  example: ExampleView | null;
   setOpened: (opened: OpenedFolder[]) => void;
 
   // ── Actions ──────────────────────────────────────────────────────────────
@@ -360,6 +377,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
   activeFile: _initialActiveFile,
   autoRun: _restored?.autoRun ?? true,
   opened: _restored?.opened ?? [],
+  example: null,
   setOpened: (opened) => set({ opened }),
 
   // ── Presets ────────────────────────────────────────────────────────────
@@ -964,9 +982,10 @@ export function cancelPendingSave(): void {
   }
 }
 
-/** What is saved of the state. */
+/** What is saved of the state: without an example open apart. */
 export function stateToSave(state: AppStore): StateToSave {
-  return {
+  const ex = state.example;
+  const saved = {
     lang: state.lang,
     fileTree: state.fileTree,
     activeFile: state.activeFile,
@@ -980,6 +999,15 @@ export function stateToSave(state: AppStore): StateToSave {
     activePanel: state.activePanel,
     openCategories: state.openCategories,
     opened: state.opened,
+  };
+  if (!ex) return saved;
+  const folder = findById(state.fileTree, ex.node);
+  const inside = !!state.activeFile && !!folder && !!findById(folder.children ?? [], state.activeFile);
+  return {
+    ...saved,
+    ...ex.saved,
+    fileTree: removeNodes(state.fileTree, new Set([ex.node])),
+    activeFile: inside ? ex.back : state.activeFile,
   };
 }
 

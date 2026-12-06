@@ -8,6 +8,7 @@ import { inStrip, openAlarm, useAlarms, useAlarmSelection } from "@/lib/alarms";
 import { ConfigEditor } from "./ConfigEditor";
 import { useEditorNav } from "@/lib/editor-nav";
 import { useImportNotes } from "@/lib/hooks/use-import-notes";
+import { exampleApart, keepExample } from "@/lib/examples";
 
 interface CenterPaneProps {
   resolvedTheme: "light" | "dark";
@@ -130,6 +131,18 @@ export function CenterPane({ resolvedTheme, hideTabBar }: CenterPaneProps) {
 function AnalysisScope({ workspacePath }: { workspacePath: string | null }) {
   const grouped = useImportNotes().filter((n) => !n.notFound && !workspacePath);
   const requestReveal = useEditorNav((s) => s.requestReveal);
+  const apart = useAppStore((s) => !!exampleApart(s));
+  if (apart)
+    return (
+      <span style={{ display: "flex", padding: "0 12px", fontSize: 11, color: "var(--text-muted)", whiteSpace: "nowrap" }}>
+        <span title="Opened from the Examples panel, apart from your files. Editing it adds it to them.">
+          example, not in your files
+        </span>
+        <button className="scope-hint" onClick={keepExample}>
+          · add to my files
+        </button>
+      </span>
+    );
   return (
     <span
       style={{

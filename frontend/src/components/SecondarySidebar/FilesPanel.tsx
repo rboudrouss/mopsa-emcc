@@ -835,7 +835,12 @@ function hoverHandlers() {
 }
 
 export function FilesPanel() {
-  const fileTree = useAppStore((s) => s.fileTree);
+  const wholeTree = useAppStore((s) => s.fileTree);
+  const exampleNode = useAppStore((s) => s.example?.node);
+  const fileTree = useMemo(
+    () => wholeTree.filter((n) => n.id !== exampleNode),
+    [wholeTree, exampleNode],
+  );
   const activeFile = useAppStore((s) => s.activeFile);
   const selectFile = useAppStore((s) => s.selectFile);
   const createFileNode = useAppStore((s) => s.createFileNode);

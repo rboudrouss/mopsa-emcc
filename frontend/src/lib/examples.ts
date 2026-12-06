@@ -14,8 +14,9 @@ import list from "@/examples/try-mopsa/list.py?raw";
 import loopPy from "@/examples/try-mopsa/loop.py?raw";
 import recency from "@/examples/try-mopsa/recency.py?raw";
 import { applySettings, currentSettings, type SharedSettings } from "./share";
-import { useAppStore } from "./store";
-import { getAllFilePaths } from "./tree";
+import { useAppStore, type ExampleView, type SavedSettings } from "./store";
+import { findById, findByPath, getActiveAnalysisMode, getNodePath, uniqueNameInLevel } from "./tree";
+import type { FileTreeNode, SavedConfig } from "./types";
 
 /** A configuration to run an example with, and the alarms Mopsa then reports. */
 export interface ExampleStep {
@@ -33,8 +34,6 @@ export interface Example {
   lesson: string;
   steps: ExampleStep[];
 }
-
-export const EXAMPLES_FOLDER = "examples";
 
 const preset = (name: string, options: Record<string, unknown> = {}): SharedSettings => ({
   preset: name,
@@ -228,25 +227,110 @@ export const EXAMPLES: Example[] = [
   },
 ];
 
-export const examplePath = (e: Example) => `${EXAMPLES_FOLDER}/${e.id}/${e.file}`;
+const sameText = (a: string, b: string) => a.replace(/\n+$/, "") === b.replace(/\n+$/, "");
+
+function settingsNow(): SavedSettings {
+  const s = useAppStore.getState();
+  const shown: SavedConfig = { preset: s.configPreset, text: s.configText, dirty: s.configDirty };
+  const xl = getActiveAnalysisMode(s) === "multilanguage";
+  return {
+    lang: s.lang,
+    optionValues: s.optionValues,
+    configByLang: !s.configText || xl ? s.configByLang : { ...s.configByLang, [s.lang]: shown },
+    configXL: s.configText && xl ? shown : s.configXL,
+    customConfigs: s.customConfigs,
+    pyEntryPoint: s.pyEntryPoint,
+  };
+}
+
+function restore(saved: SavedSettings) {
+  const s = useAppStore.getState();
+  const bucket = getActiveAnalysisMode(s) === "multilanguage" ? saved.configXL : saved.configByLang[s.lang];
+  const config = bucket && bucket.text !== s.configText;
+  if (config) mopsaJs.setConfig(bucket.text);
+  useAppStore.setState({
+    optionValues: { ...saved.optionValues, __backend: s.optionValues.__backend },
+    configByLang: saved.configByLang,
+    configXL: saved.configXL,
+    customConfigs: saved.customConfigs,
+    pyEntryPoint: saved.pyEntryPoint,
+    ...(config ? { configText: bucket.text, configPreset: bucket.preset, configDirty: bucket.dirty } : {}),
+  });
+}
+
+const inFolder = (tree: FileTreeNode[], folder: string, file: string | null) => {
+  const node = findById(tree, folder);
+  return !!file && !!node && !!findById(node.children ?? [], file);
+};
+
+/** The example open apart from the visitor's files, if the editor is on it. */
+export function exampleApart(s = useAppStore.getState()): ExampleView | null {
+  return s.example && inFolder(s.fileTree, s.example.node, s.activeFile) ? s.example : null;
+}
 
 /**
- * Opens an example in its workspace of examples/ (added unless there, kept
- * as the visitor left it otherwise), with the settings of one of its steps.
+ * The id of the example the active file was opened from, else of the one
+ * at its path (a link, a copy of an earlier version in examples/), "" if none.
+ */
+export function exampleOfActive(s = useAppStore.getState()): string {
+  const path = s.activeFile ? getNodePath(s.fileTree, s.activeFile) : null;
+  if (!path?.includes("/")) return "";
+  const tagged = s.fileTree.find((n) => n.name === path.split("/")[0])?.example;
+  const placed = EXAMPLES.find((e) => [`${e.id}/${e.file}`, `examples/${e.id}/${e.file}`].includes(path));
+  return tagged ?? placed?.id ?? "";
+}
+
+/** The example open apart added to the visitor's files, as it is now. */
+export function keepExample() {
+  useAppStore.setState({ example: null });
+}
+
+/**
+ * Opens an example apart from the visitor's files, in a workspace at the
+ * root that is neither shown in the Files panel nor saved, with the
+ * settings of one of its steps. The visitor's settings come back when
+ * another file is opened. Editing the example adds it to the files.
  */
 export function openExample(example: Example, step = 0) {
-  const path = examplePath(example);
-  const find = () =>
-    getAllFilePaths(useAppStore.getState().fileTree).find((f) => f.path === path);
-  if (!find()) {
-    useAppStore.getState().importFiles([{ path, content: example.source }]);
-    useAppStore.getState().markWorkspaces([{ path: `${EXAMPLES_FOLDER}/${example.id}` }]);
+  const store = useAppStore.getState;
+  const previous = store().example;
+  if (previous?.id !== example.id || !exampleApart()) {
+    const name = uniqueNameInLevel(store().fileTree, example.id);
+    store().importFiles([{ path: `${name}/${example.file}`, content: example.source }]);
+    store().markWorkspaces([{ path: name }]);
+    const folder = findByPath(store().fileTree, name)!;
+    useAppStore.setState((s) => ({
+      fileTree: s.fileTree.map((n) => (n.id === folder.id ? { ...n, example: example.id } : n)),
+      example: {
+        id: example.id,
+        node: folder.id,
+        source: example.source,
+        back: previous?.back ?? s.activeFile,
+        saved: previous?.saved ?? settingsNow(),
+      },
+    }));
+    store().selectFile(folder.children![0].id);
+    if (previous) store().deleteNodes([previous.node]);
   }
-  const node = find();
-  if (node) useAppStore.getState().selectFile(node.id);
+  chooseStep(example, step);
+}
+
+/** The settings of one of the example's steps. */
+export function chooseStep(example: Example, step: number) {
   const presets = useAppStore.getState().presets;
   if (presets && currentStep(example) !== step) applySettings(example.steps[step].settings, presets);
 }
+
+useAppStore.subscribe((s, prev) => {
+  const ex = s.example;
+  if (!ex) return;
+  const inside = inFolder(s.fileTree, ex.node, s.activeFile);
+  if (!inside && s.activeFile !== prev.activeFile) {
+    useAppStore.setState({ example: null });
+    if (findById(s.fileTree, ex.node)) s.deleteNodes([ex.node]);
+    restore(ex.saved);
+  } else if (inside && s.code !== prev.code && !sameText(s.code, ex.source)) keepExample();
+});
 
 const sameOptions = (a: Record<string, unknown>, b: Record<string, unknown>) =>
   Object.keys(a).length === Object.keys(b).length &&

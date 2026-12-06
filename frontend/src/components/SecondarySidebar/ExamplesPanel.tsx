@@ -1,5 +1,15 @@
 import { ExternalLinkIcon } from "lucide-react";
-import { EXAMPLES, currentStep, examplePath, openExample, type Example } from "@/lib/examples";
+import {
+  EXAMPLES,
+  chooseStep,
+  currentStep,
+  exampleApart,
+  exampleOfActive,
+  keepExample,
+  openExample,
+  type Example,
+} from "@/lib/examples";
+import { temporary } from "@/lib/session";
 import { useAppStore } from "@/lib/store";
 import { getNodePath } from "@/lib/tree";
 
@@ -15,22 +25,22 @@ const LANGUAGES: [Example["lang"], string][] = [
 const alarms = (n: number) => (n === 0 ? "no alarm" : n === 1 ? "1 alarm" : `${n} alarms`);
 
 export function ExamplesPanel() {
-  const activePath = useAppStore((s) => (s.activeFile && getNodePath(s.fileTree, s.activeFile)) || "");
+  const openId = useAppStore((s) => exampleOfActive(s));
   const ready = useAppStore((s) => s.presets !== null);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", paddingBottom: 16 }}>
       <Header>Examples</Header>
       <p style={{ ...TEXT, padding: "0 16px 6px" }}>
-        Small programs analysed with several abstract domains, to compare what each one proves. An example opens in examples/ of the
-        Files panel with its first configuration. Pick another configuration to see the alarms change.
+        Small programs analysed with several abstract domains, to compare what each one proves. An example opens apart from your files,
+        with its first configuration. Pick another configuration to see the alarms change.
       </p>
 
       {LANGUAGES.map(([lang, label]) => (
         <div key={lang} style={{ display: "flex", flexDirection: "column" }}>
           <Header>{label}</Header>
           {EXAMPLES.filter((e) => e.lang === lang).map((e) => (
-            <ExampleItem key={e.id} example={e} open={activePath === examplePath(e)} ready={ready} />
+            <ExampleItem key={e.id} example={e} open={openId === e.id} ready={ready} />
           ))}
         </div>
       ))}
@@ -45,6 +55,8 @@ export function ExamplesPanel() {
 
 function ExampleItem({ example, open, ready }: { example: Example; open: boolean; ready: boolean }) {
   const step = useAppStore(() => (open ? currentStep(example) : -1));
+  const apart = useAppStore((s) => exampleApart(s)?.id === example.id);
+  const folder = useAppStore((s) => (s.activeFile && getNodePath(s.fileTree, s.activeFile)?.split("/")[0]) || "");
 
   return (
     <div
@@ -88,7 +100,7 @@ function ExampleItem({ example, open, ready }: { example: Example; open: boolean
               <button
                 key={s.label}
                 aria-pressed={i === step}
-                onClick={() => openExample(example, i)}
+                onClick={() => chooseStep(example, i)}
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
@@ -108,6 +120,32 @@ function ExampleItem({ example, open, ready }: { example: Example; open: boolean
               </button>
             ))}
           </div>
+          {apart ? (
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+              <span style={{ ...TEXT, fontSize: 11, color: "var(--text-muted)" }}>
+                Not in your files. Editing it adds it.
+              </span>
+              <button
+                onClick={keepExample}
+                style={{
+                  flexShrink: 0,
+                  padding: "4px 8px",
+                  borderRadius: 4,
+                  cursor: "pointer",
+                  fontSize: 11,
+                  background: "var(--bg-surface)",
+                  border: "1px solid var(--border)",
+                  color: "var(--text-primary)",
+                }}
+              >
+                Add to my files
+              </button>
+            </div>
+          ) : (
+            !temporary && (
+              <span style={{ ...TEXT, fontSize: 11, color: "var(--text-muted)" }}>In your files, in {folder}/</span>
+            )
+          )}
         </div>
       )}
     </div>
