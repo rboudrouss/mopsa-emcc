@@ -184,7 +184,7 @@ export const EXAMPLES: Example[] = [
     file: "str_conc_loop.c",
     source: concLoop,
     lesson:
-      "Each turn appends \"b\" or \"c\" to s while strlen(s) < 60, and t is appended after the loop. Without relations, Mopsa does not know that the number strlen returns is the length of s. The loop test then does not keep the length of s below 60, and the three strcat look like they may overflow s. With relations, every strcat is proved. To finish analysing a loop, Mopsa uses a widening, which sends the bounds that keep growing to infinity. Decreasing iteration, on in all three configurations (Options panel), then runs the loop once more to recover the bound of the loop test. Without it, a false alarm stays on that test.",
+      "Each turn appends \"b\" or \"c\" to s while strlen(s) < 60, and t is appended after the loop. Without relations, Mopsa does not know that strlen returns the length of s, so the three strcat look like they may overflow s. With relations, every strcat is proved.",
     steps: [
       { label: "Intervals", settings: preset("default.json", DECREASING), alarms: 13 },
       { label: "String lengths", settings: preset("domains:c:strings", DECREASING), alarms: 3 },
@@ -202,7 +202,7 @@ export const EXAMPLES: Example[] = [
     file: "str_conc_loop2.c",
     source: concLoopDoubled,
     lesson:
-      "t is a copy of s, appended to s while 2 * strlen(s) < 64. The append fits because t is as long as s and twice that length is below 64. These are relations between lengths, so String lengths alone leave alarms on the append, and relations per function prove every access. Decreasing iteration is on in all three configurations (Options panel). It recovers the bound of the loop test after widening. Without it, a false alarm stays on that test.",
+      "t is a copy of s, appended to s while 2 * strlen(s) < 64. The append fits because t is as long as s and twice that length is below 64. These are relations between lengths, so String lengths alone leave alarms on the append, and relations per function prove every access.",
     steps: [
       { label: "Intervals", settings: preset("default.json", DECREASING), alarms: 9 },
       { label: "String lengths", settings: preset("domains:c:strings", DECREASING), alarms: 5 },
