@@ -8,6 +8,9 @@ import strDouble from "@/examples/try-mopsa/str_double.u?raw";
 import strDoubleTwo from "@/examples/try-mopsa/str_double2.u?raw";
 import stringLength from "@/examples/try-mopsa/string-length.json?raw";
 import stringLengthRelational from "@/examples/try-mopsa/string-length-relational.json?raw";
+import dotAtEnd from "@/examples/try-mopsa/str_dot_at_end.c?raw";
+import concLoop from "@/examples/try-mopsa/str_conc_loop.c?raw";
+import concLoopDoubled from "@/examples/try-mopsa/str_conc_loop2.c?raw";
 import attributes from "@/examples/try-mopsa/attributes.py?raw";
 import fspath from "@/examples/try-mopsa/fspath.py?raw";
 import list from "@/examples/try-mopsa/list.py?raw";
@@ -28,7 +31,7 @@ export interface ExampleStep {
 export interface Example {
   id: string;
   title: string;
-  lang: "universal" | "python";
+  lang: "universal" | "c" | "python";
   file: string;
   source: string;
   lesson: string;
@@ -46,6 +49,7 @@ const RELATIONS = "domains:universal:all";
 const OCTAGONS = preset(RELATIONS, { "-numeric": "octagon" });
 const EQUALITIES = preset(RELATIONS, { "-numeric": "lineq" });
 const POLYHEDRA = preset(RELATIONS);
+const DECREASING = { "-loop-decr-it": true };
 
 export const EXAMPLES: Example[] = [
   {
@@ -158,6 +162,55 @@ export const EXAMPLES: Example[] = [
       { label: "String sets", settings: INTERVALS, alarms: 1 },
       { label: "String sets, branches apart", settings: preset("domains:universal:branches"), alarms: 0 },
       { label: "String lengths, relations", settings: config(stringLengthRelational), alarms: 0 },
+    ],
+  },
+  {
+    id: "dot-at-end",
+    title: "A dot at the end of a line",
+    lang: "c",
+    file: "str_dot_at_end.c",
+    source: dotAtEnd,
+    lesson:
+      "s is \"a\" followed by a line of input, so strlen(s) ≥ 1 and s[strlen(s) - 1] is inside s. Without string lengths, Mopsa does not know where the first '\\0' of s is. It cannot tell that s ends, and strlen(s) - 1 may wrap around. The string length domain keeps the length of each array and proves every access.",
+    steps: [
+      { label: "Intervals", settings: INTERVALS, alarms: 7 },
+      { label: "String lengths", settings: preset("domains:c:strings"), alarms: 0 },
+    ],
+  },
+  {
+    id: "append-loop",
+    title: "A string grown in a loop",
+    lang: "c",
+    file: "str_conc_loop.c",
+    source: concLoop,
+    lesson:
+      "Each turn appends b or c while strlen(s) < 60, then t is appended. String lengths give s an interval, but the loop test bounds the value strlen returns, not the length of s, and the appends still look unsafe. Relations tie the two and prove them. Every step has decreasing iterations on (Options), without which a false alarm stays on the loop test.",
+    steps: [
+      { label: "Intervals", settings: preset("default.json", DECREASING), alarms: 13 },
+      { label: "String lengths", settings: preset("domains:c:strings", DECREASING), alarms: 3 },
+      {
+        label: "String lengths, relations per function",
+        settings: preset("domains:c:packed,strings", DECREASING),
+        alarms: 0,
+      },
+    ],
+  },
+  {
+    id: "doubled-loop",
+    title: "A string doubled in a loop",
+    lang: "c",
+    file: "str_conc_loop2.c",
+    source: concLoopDoubled,
+    lesson:
+      "t is a copy of s, then appended to s, while 2 * strlen(s) < 64. The append fits because |t| == |s| and 2 * |s| < 64, two relations between lengths. String lengths alone report the append and what follows, relations per function prove the whole loop and the write of the last character. Every step has decreasing iterations on (Options).",
+    steps: [
+      { label: "Intervals", settings: preset("default.json", DECREASING), alarms: 9 },
+      { label: "String lengths", settings: preset("domains:c:strings", DECREASING), alarms: 5 },
+      {
+        label: "String lengths, relations per function",
+        settings: preset("domains:c:packed,strings", DECREASING),
+        alarms: 0,
+      },
     ],
   },
   {

@@ -19,6 +19,7 @@ const CC_BY_SA = "https://creativecommons.org/licenses/by-sa/4.0/";
 
 const LANGUAGES: [Example["lang"], string][] = [
   ["universal", "Universal"],
+  ["c", "C"],
   ["python", "Python"],
 ];
 
@@ -46,8 +47,8 @@ export function ExamplesPanel() {
       ))}
 
       <p style={{ ...TEXT, padding: "12px 16px 0", color: "var(--text-muted)" }}>
-        From <A href={TRY_MOPSA}>Try-Mopsa</A> by Raphaël Monat (<A href={MOPSA_WEB}>source</A>), under{" "}
-        <A href={CC_BY_SA}>CC BY-SA 4.0</A>.
+        From <A href={TRY_MOPSA}>Try-Mopsa</A> by Raphaël Monat (<A href={MOPSA_WEB}>source</A>), the C ones
+        translated from Universal, under <A href={CC_BY_SA}>CC BY-SA 4.0</A>.
       </p>
     </div>
   );

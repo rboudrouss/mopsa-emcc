@@ -12,4 +12,15 @@ Changes from Try-Mopsa:
 - `string-length.json` and `string-length-relational.json` are Try-Mopsa's
   configurations of these names, without the `universal.lang.builtins` domain,
   which upstream Mopsa does not have.
+- `str_dot_at_end.c`, `str_conc_loop.c` and `str_conc_loop2.c` are C translations
+  of the Universal examples of the same names, which rely on string operations of
+  Try-Mopsa that upstream Mopsa does not have. Each keeps its program, and the
+  question becomes the one C asks, whether the accesses stay inside the arrays.
+  The string length domain of upstream Mopsa answers it. The two loops are
+  bounded to fit in 64 bytes, and `str_conc_loop2.c` copies `s` into `t` before
+  appending it, as C cannot append a string to itself.
+- `str_alphabet.u` and `str_alphabet2.u` are not translated. In C the first has
+  nothing to show, as each byte of the array has its own interval. The second
+  needs a relation between each character and its index, which no domain of
+  upstream Mopsa keeps.
 - The other files are unchanged, except for whitespace.
