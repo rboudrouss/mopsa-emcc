@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const url = process.env.MOPSA_URL;
+const url = process.env.MOPSA_URL || undefined;
 
 export default defineConfig({
   testDir: "./tests",
