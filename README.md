@@ -29,7 +29,7 @@ A file outside any workspace is analysed on its own. To analyse several files to
 
 In a file outside any workspace, the editor underlines in orange each `#include "…"` and each `import` of a local module that would need a workspace, with a quick fix that creates one. An include or a module that Mopsa cannot find is marked with Mopsa's own message.
 
-The Examples panel holds examples from [Try-Mopsa](https://try-mopsa.rmonat.fr/), each with the configurations to compare and the number of alarms that each one gives. An example opens apart from your files. It is not saved, and opening one of your files brings back your configuration and options. Add to my files keeps it in a workspace at the root named after the example, and so does its first edit. Their licence and changes are in `frontend/src/examples/try-mopsa/README.md`.
+The Examples panel holds examples from [Try-Mopsa](https://try-mopsa.rmonat.fr/), three of them translated from Universal to C, each with the configurations to compare and the number of alarms that each one gives. An example opens apart from your files. It is not saved, and opening one of your files brings back your configuration and options. Add to my files keeps it in a workspace at the root named after the example, and so does its first edit. Their licence and changes are in `frontend/src/examples/try-mopsa/README.md`.
 
 ## Sharing
 
