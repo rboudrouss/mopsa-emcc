@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { analyzeJson } from "../mopsa-client";
+import { analyzeJson, parseConfigText } from "../mopsa-client";
 import { computeAnalysisArgs, computeRunSignature } from "../analysis-args";
 import { useAppStore } from "../store";
 import { DEFAULT_OPTION_VALUES } from "../options-schema";
@@ -7,7 +7,7 @@ import { snapshotRun, useRunCompare } from "../run-compare";
 import { getWorkspaceForFile } from "../tree";
 import { PROFILE_FILE, PROFILE_FLAGS, PROGRESS_FLAGS, useProgress } from "../progress";
 import { getBackend } from "../backend";
-import { presetLabel } from "../domain-builder";
+import { readChoice } from "../domain-builder";
 
 // The times the function_profiler hook prints, already in the profile panel
 // (it would land in the warnings, before the JSON).
@@ -15,17 +15,18 @@ const PROFILE_TABLE = /^Functions profiling:\n(?:.*s\(total\) .*s\(self\) .*\n)*
 
 function currentSnapshot() {
   const s = useAppStore.getState();
-  const changed = Object.entries(s.optionValues).filter(
-    ([flag, v]) =>
-      !flag.startsWith("__") && v !== undefined && v !== DEFAULT_OPTION_VALUES[flag],
-  ).length;
-  const config = s.configDirty ? "custom config" : presetLabel(s.configPreset);
-  const label =
-    config + (changed ? `, ${changed} option${changed > 1 ? "s" : ""}` : "");
+  const options = Object.fromEntries(
+    Object.entries(s.optionValues).filter(
+      ([flag, v]) =>
+        !flag.startsWith("__") && v !== undefined && v !== DEFAULT_OPTION_VALUES[flag],
+    ),
+  );
+  const parsed = parseConfigText(s.configText);
+  const settings = { config: s.configText, choice: parsed ? readChoice(parsed) : null, options };
   const scope = s.activeFile
     ? (getWorkspaceForFile(s.fileTree, s.activeFile) ?? s.activeFile)
     : "";
-  return snapshotRun(s.checks, s.analysisTime, label, scope);
+  return snapshotRun(s.checks, s.analysisTime, settings, scope);
 }
 
 export function useAnalysis() {

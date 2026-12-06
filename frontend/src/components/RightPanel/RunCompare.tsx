@@ -1,8 +1,8 @@
 import { PinIcon, PinOffIcon } from "lucide-react";
 import { useRunCompare } from "@/lib/run-compare";
 import { useAlarms } from "@/lib/alarms";
+import { settingsChanges } from "@/lib/run-changes";
 
-const MONO = "'JetBrains Mono', monospace";
 
 /** Pins the last run as the baseline of the comparison, or unpins it. */
 export function PinBaselineButton() {
@@ -37,10 +37,14 @@ export function PinBaselineButton() {
   );
 }
 
+const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
+
+const secs = (t: number) => `${t.toFixed(2)} s`;
+
 /**
- * What changed since the run compared with, over the checks: the alarms
- * gone and new, the safe checks, the time. Hidden when nothing changed,
- * unless a run is pinned.
+ * What changed since the run compared with: its settings, then its results,
+ * each only when it changed. Hidden when nothing changed, unless a run is
+ * pinned.
  */
 export function CompareLine() {
   const { comparison } = useAlarms();
@@ -55,60 +59,48 @@ export function CompareLine() {
     );
   }
   const { baseline, last, added, removed } = comparison;
-  const dSafe = last.safe - baseline.safe;
-  const sameSel = dSafe === 0 && baseline.total === last.total;
-  if (!pinned && sameSel && added === 0 && removed === 0) return null;
-  const alarms = (n: number) => `${n} alarm${n > 1 ? "s" : ""}`;
+  const settings = settingsChanges(baseline.settings, last.settings);
+  const safeChanged = last.safe !== baseline.safe || last.total !== baseline.total;
+  const resultsChanged = safeChanged || added > 0 || removed > 0;
+  if (!pinned && !resultsChanged && settings.length === 0) return null;
+
+  const was = baseline.time;
+  const now = last.time;
+  const timeChanged =
+    was !== null && now !== null && Math.abs(now - was) >= 0.1 && Math.abs(now - was) / was >= 0.25;
+  const results = [
+    removed > 0 && (
+      <span key="gone" style={{ color: "#22c55e" }}>
+        {plural(removed, "alarm")} gone.
+      </span>
+    ),
+    added > 0 && (
+      <span key="new" style={{ color: "#f87171" }}>
+        {added} new alarm{added > 1 ? "s" : ""}.
+      </span>
+    ),
+    !resultsChanged && <span key="same">Same results.</span>,
+    safeChanged && (
+      <span key="safe">
+        {last.safe} of {plural(last.total, "check")} safe, was {baseline.safe}
+        {baseline.total !== last.total && ` of ${baseline.total}`}.
+      </span>
+    ),
+    timeChanged && (
+      <span key="time">
+        {secs(now!)}, was {secs(was!)}.
+      </span>
+    ),
+  ].filter(Boolean);
 
   return (
     <div
       data-compare
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 2,
-        fontSize: 11,
-        color: "var(--text-muted)",
-      }}
+      style={{ display: "flex", flexDirection: "column", gap: 2, fontSize: 11, color: "var(--text-muted)" }}
     >
-      <span>
-        vs {pinned ? "pinned" : "previous"} run{" "}
-        <span style={{ fontFamily: MONO }}>{baseline.label}</span>
-        {baseline.label !== last.label && (
-          <>
-            {" → "}
-            <span style={{ fontFamily: MONO }}>{last.label}</span>
-          </>
-        )}
-      </span>
-      <span style={{ display: "flex", flexWrap: "wrap", gap: "0 10px" }}>
-        {removed > 0 && (
-          <span style={{ color: "#22c55e", fontWeight: 600 }}>
-            −{alarms(removed)}
-          </span>
-        )}
-        {added > 0 && (
-          <span style={{ color: "#f87171", fontWeight: 600 }}>
-            +{alarms(added)}
-          </span>
-        )}
-        {added === 0 && removed === 0 && <span>same alarms</span>}
-        <span>
-          safe {baseline.safe}/{baseline.total} → {last.safe}/{last.total}
-          {dSafe !== 0 && (
-            <span style={{ color: dSafe > 0 ? "#22c55e" : "#f87171" }}>
-              {" "}
-              ({dSafe > 0 ? "+" : ""}
-              {dSafe})
-            </span>
-          )}
-        </span>
-        {baseline.time !== null && last.time !== null && (
-          <span>
-            {baseline.time.toFixed(2)}s → {last.time.toFixed(2)}s
-          </span>
-        )}
-      </span>
+      <span>Since the {pinned ? "pinned" : "previous"} run</span>
+      {settings.length > 0 && <span style={{ color: "var(--text-primary)" }}>{settings.join(" ")}</span>}
+      <span style={{ display: "flex", flexWrap: "wrap", gap: "0 6px" }}>{results}</span>
     </div>
   );
 }

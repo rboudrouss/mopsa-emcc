@@ -6,7 +6,7 @@
 //   - the safe checks of a check are shown in the code from its list;
 //   - a pinned run, then another domain: the gone alarm kept, struck, in the
 //     checks, the strip and the margin, and told above the checks; back to
-//     the first domain: the alarm new;
+//     the first domain: the alarm new, and what changed in the domains;
 //   - on a phone, clicking an alarm of the Results tab shows the code at
 //     its line.
 //   node tests/checks.mjs [URL]   (default http://localhost:5173/, `pnpm dev`)
@@ -113,7 +113,8 @@ from = await runs(page);
 await page.getByText("Per function", { exact: true }).click();
 await idle(page, from);
 const compare = await page.locator("[data-compare]").innerText();
-check(/−1 alarm\b/.test(compare) && compare.includes("pinned"), `told above the checks: ${compare.replace(/\n/g, " / ")}`);
+check(/\b1 alarm gone\./.test(compare) && compare.includes("Since the pinned run"), `told above the checks: ${compare.replace(/\n/g, " / ")}`);
+check(compare.includes("Enabled relations per function."), "what changed in the domains");
 await unfold(page, "Invalid memory access");
 const gone = listed(page).and(page.locator('[data-status="gone"]'));
 check((await gone.count()) === 1, `gone, in the checks: ${(await gone.allInnerTexts()).join(" ").replace(/\n/g, " ")}`);
@@ -128,7 +129,8 @@ await page.getByText(/^Pin as baseline$/).click();
 from = await runs(page);
 await page.getByText("None", { exact: true }).first().click();
 await idle(page, from);
-check(/\+1 alarm\b/.test(await page.locator("[data-compare]").innerText()), "back to None: +1 alarm");
+const back = await page.locator("[data-compare]").innerText();
+check(/\b1 new alarm\./.test(back) && back.includes("Disabled relations per function."), `back to None: ${back.replace(/\n/g, " / ")}`);
 check((await strip(page).and(page.locator('[data-status="new"]')).count()) === 1, "new, in the strip");
 await unfold(page, "Invalid memory access");
 check((await listed(page).and(page.locator('[data-status="new"]')).count()) === 1, "and in the checks");

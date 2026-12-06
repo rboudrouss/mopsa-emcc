@@ -4,6 +4,7 @@ import { readFile } from "./mopsa-client";
 import { findFileByMopsaPath } from "./editor-nav";
 import { useAppStore } from "./store";
 import { getNodePath } from "./tree";
+import type { RunSettings } from "./run-changes";
 
 /**
  * Run comparison: each successful batch run is snapshotted, and the results
@@ -32,8 +33,7 @@ export interface RunSnapshot {
   safe: number;
   total: number;
   time: number | null;
-  /** Config preset (or "custom") and the changed options, for the label. */
-  label: string;
+  settings: RunSettings;
   /** Workspace analyzed: runs of different workspaces aren't compared. */
   scope: string;
 }
@@ -100,7 +100,7 @@ export function alarmRef(c: CheckItem, index: number): AlarmRef | null {
 export function snapshotRun(
   checks: CheckItem[],
   time: number | null,
-  label: string,
+  settings: RunSettings,
   scope: string,
 ): RunSnapshot {
   lineCache.clear();
@@ -114,7 +114,7 @@ export function snapshotRun(
     safe: checks.filter((c) => c.kind === "safe").length,
     total: checks.length,
     time,
-    label,
+    settings,
     scope,
   };
 }
