@@ -121,10 +121,7 @@ function ExampleItem({ example, open, ready }: { example: Example; open: boolean
             ))}
           </div>
           {apart ? (
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-              <span style={{ ...TEXT, fontSize: 11, color: "var(--text-muted)" }}>
-                Not in your files. Editing it adds it.
-              </span>
+            <div style={{ display: "flex", justifyContent: "flex-end" }}>
               <button
                 onClick={keepExample}
                 style={{
