@@ -1,6 +1,10 @@
 name: Browsers
 
 on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       url:
@@ -12,8 +16,13 @@ permissions:
   contents: read
   actions: read
 
+concurrency:
+  group: browsers-${{ github.event_name }}
+  cancel-in-progress: true
+
 jobs:
   e2e:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
@@ -23,8 +32,11 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       MOPSA_URL: ${{ inputs.url }}
+      BUILD_RUN: ${{ github.event.workflow_run.id }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -33,9 +45,16 @@ jobs:
           version: 10
       - id: backends
         if: inputs.url == ''
+        # A frontend-only Build uploads no backends: those of the last build of main
         run: |
-          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=frontend-public&per_page=30" \
-            --jq '[.artifacts[] | select((.expired | not) and .workflow_run.head_branch == "main")][0].workflow_run.id')
+          run=
+          if [ -n "$BUILD_RUN" ] && [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN/artifacts?name=frontend-public" --jq .total_count)" != 0 ]; then
+            run=$BUILD_RUN
+          else
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=frontend-public&per_page=30" \
+              --jq '[.artifacts[] | select((.expired | not) and .workflow_run.head_branch == "main"
+                and .workflow_run.head_repository_id == .workflow_run.repository_id)][0].workflow_run.id')
+          fi
           test -n "$run"
           echo "run=$run" >> "$GITHUB_OUTPUT"
       - if: inputs.url == ''
