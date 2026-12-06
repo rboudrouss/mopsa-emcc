@@ -1,4 +1,3 @@
-# From Try-Mopsa (Raphaël Monat), CC BY-SA 4.0.
 def add_task(l, w):
     l.append(Task(w))
 

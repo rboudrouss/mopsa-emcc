@@ -11,7 +11,7 @@ test("the interactive engine stops at a breakpoint and prints the state", async 
   const terminal = page.locator(".xterm-rows");
   await expect(terminal).toContainText("mopsa >>");
   await page.locator(".xterm").click();
-  for (const line of ["b 7", "c", "print i"]) {
+  for (const line of ["b 6", "c", "print i"]) {
     await page.keyboard.type(line);
     await page.keyboard.press("Enter");
   }

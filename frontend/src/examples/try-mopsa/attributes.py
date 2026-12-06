@@ -1,4 +1,3 @@
-# From Try-Mopsa (Raphaël Monat), CC BY-SA 4.0.
 import random
 
 class A: pass

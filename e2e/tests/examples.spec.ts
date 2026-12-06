@@ -18,7 +18,7 @@ for (const id of ids)
     await item.locator("button").first().click();
     const steps = item.getByRole("group", { name: "Configurations" }).getByRole("button");
     await expect(steps.first()).toHaveAttribute("aria-pressed", "true");
-    expect(await editorText(page)).toContain("Try-Mopsa");
+    expect(await editorText(page), "a comment in the example").not.toMatch(/\/\/|#/);
     const count = await steps.count();
     for (let i = 0; i < count; i++) {
       const step = steps.nth(i);

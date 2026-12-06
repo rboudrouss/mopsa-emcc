@@ -1,4 +1,3 @@
-# From Try-Mopsa (Raphaël Monat), CC BY-SA 4.0.
 from random import randrange
 
 def random_bool():
