@@ -59,7 +59,7 @@ export const EXAMPLES: Example[] = [
     file: "loop.u",
     source: loopU,
     lesson:
-      "Intervals bound i and j separately, i ∈ [10, 20] and j ∈ [10, 20], so they cannot prove i == j after the loop. The proof needs the relation i ≤ j through the loop. Octagons keep it, linear equalities do not.",
+      "After the loop, intervals know i ∈ [10, 20] and j ∈ [10, 20], but not that i == j. The proof needs i ≤ j, which holds at every turn of the loop. Octagons keep this inequality. Linear equalities cannot express it.",
     steps: [
       { label: "Intervals", settings: INTERVALS, alarms: 1 },
       { label: "Linear equalities", settings: EQUALITIES, alarms: 1 },
@@ -86,7 +86,7 @@ export const EXAMPLES: Example[] = [
     file: "difference1.u",
     source: differenceCopy,
     lesson:
-      "r = j - i relates three variables. Octagons (±x ± y ≤ c) cannot express that, so they lose r == 0. Linear equalities and polyhedra keep it.",
+      "Octagons know that j == i. But r = j - i links three variables, and an octagon constraint (±x ± y ≤ c) links at most two, so they lose r == 0. Linear equalities and polyhedra link any number of variables and prove it.",
     steps: [
       { label: "Intervals", settings: INTERVALS, alarms: 1 },
       { label: "Octagons", settings: OCTAGONS, alarms: 1 },
@@ -115,7 +115,7 @@ export const EXAMPLES: Example[] = [
     file: "loop_break0.u",
     source: loopBreak,
     lesson:
-      "The loop ends at the break (i = 42) or at its bound (i = 100), and intervals join the two into [42, 100]. Congruences find i ≡ 42 mod 58, that is {42, 100}. Keeping the branches apart also keeps both exits exact.",
+      "Mopsa sees two ways out of the loop, the break with i = 42 and the loop test with i = 100. Intervals merge them into i ∈ [42, 100], which also allows 43 to 99. Congruences add i ≡ 42 mod 58, and with the interval only 42 and 100 remain. With the branches kept apart, the two exits are not merged and each stays exact.",
     steps: [
       { label: "Intervals", settings: INTERVALS, alarms: 1 },
       { label: "Intervals, congruences", settings: preset("domains:universal:congruences"), alarms: 0 },
@@ -129,7 +129,7 @@ export const EXAMPLES: Example[] = [
     file: "loop_break1.u",
     source: loopBreakSteps,
     lesson:
-      "With steps of 1 to 3, the exits are i = 42 and i ∈ [100, 102], and no congruence holds. Keeping the branches apart still separates the two exits.",
+      "With steps of 1 to 3, i can jump over 42. The loop exits with i = 42 or with i ∈ [100, 102], and no congruence describes both. Keeping the branches apart still analyses the two exits separately.",
     steps: [
       { label: "Intervals", settings: INTERVALS, alarms: 1 },
       { label: "Intervals, congruences", settings: preset("domains:universal:congruences"), alarms: 1 },
@@ -143,7 +143,7 @@ export const EXAMPLES: Example[] = [
     file: "str_double.u",
     source: strDouble,
     lesson:
-      "The string length domain gives |s| and |t| an interval each, unbounded here. Proving |t| == 2 * |s| needs the lengths in a relational domain, so only the two domains together prove it.",
+      "s is any string, so the sets of strings know nothing about it. String lengths give an interval to |s| and |t|, the lengths of s and t. Both are unbounded here, and two unbounded intervals say nothing about |t| == 2 * |s|. With relations, the lengths go into a relational domain, which proves the equality.",
     steps: [
       { label: "String sets", settings: INTERVALS, alarms: 1 },
       { label: "String lengths", settings: config(stringLength), alarms: 1 },
@@ -157,7 +157,7 @@ export const EXAMPLES: Example[] = [
     file: "str_double2.u",
     source: strDoubleTwo,
     lesson:
-      "The sets of strings join \"abcd\" and \"ab\" after the if, and lose which t goes with which s. Keeping the two branches apart is enough, and so are string lengths with relations.",
+      "After the if, s is \"ab\" or \"abcd\". Sets of strings keep the possible values of s and of t separately, and lose which t goes with which s. Keeping the branches apart analyses each value of s on its own. String lengths with relations also prove the assertion, since they keep |t| == 2 * |s|.",
     steps: [
       { label: "String sets", settings: INTERVALS, alarms: 1 },
       { label: "String sets, branches apart", settings: preset("domains:universal:branches"), alarms: 0 },
@@ -171,7 +171,7 @@ export const EXAMPLES: Example[] = [
     file: "str_dot_at_end.c",
     source: dotAtEnd,
     lesson:
-      "s is \"a\" followed by a line of input, so strlen(s) ≥ 1 and s[strlen(s) - 1] is inside s. Without string lengths, Mopsa does not know where the first '\\0' of s is. It cannot tell that s ends, and strlen(s) - 1 may wrap around. The string length domain keeps the length of each array and proves every access.",
+      "s holds \"a\" followed by a line of input, so strlen(s) ≥ 1 and s[strlen(s) - 1] is inside s. With intervals alone, Mopsa does not know where the first '\\0' of s is. strlen(s) may then read past the end of s, or return 0, and strlen(s) - 1 would wrap around to a huge index. String lengths keep the position of the first '\\0' of each array and prove every access.",
     steps: [
       { label: "Intervals", settings: INTERVALS, alarms: 7 },
       { label: "String lengths", settings: preset("domains:c:strings"), alarms: 0 },
@@ -184,7 +184,7 @@ export const EXAMPLES: Example[] = [
     file: "str_conc_loop.c",
     source: concLoop,
     lesson:
-      "Each turn appends b or c while strlen(s) < 60, then t is appended. String lengths give s an interval, but the loop test bounds the value strlen returns, not the length of s, and the appends still look unsafe. Relations tie the two and prove them. Every step has decreasing iterations on (Options), without which a false alarm stays on the loop test.",
+      "Each turn appends \"b\" or \"c\" to s while strlen(s) < 60, and t is appended after the loop. Without relations, Mopsa does not know that the number strlen returns is the length of s. The loop test then does not keep the length of s below 60, and the three strcat look like they may overflow s. With relations, every strcat is proved. To finish analysing a loop, Mopsa uses a widening, which sends the bounds that keep growing to infinity. Decreasing iteration, on in all three configurations (Options panel), then runs the loop once more to recover the bound of the loop test. Without it, a false alarm stays on that test.",
     steps: [
       { label: "Intervals", settings: preset("default.json", DECREASING), alarms: 13 },
       { label: "String lengths", settings: preset("domains:c:strings", DECREASING), alarms: 3 },
@@ -202,7 +202,7 @@ export const EXAMPLES: Example[] = [
     file: "str_conc_loop2.c",
     source: concLoopDoubled,
     lesson:
-      "t is a copy of s, then appended to s, while 2 * strlen(s) < 64. The append fits because |t| == |s| and 2 * |s| < 64, two relations between lengths. String lengths alone report the append and what follows, relations per function prove the whole loop and the write of the last character. Every step has decreasing iterations on (Options).",
+      "t is a copy of s, appended to s while 2 * strlen(s) < 64. The append fits because t is as long as s and twice that length is below 64. These are relations between lengths, so String lengths alone leave alarms on the append, and relations per function prove every access. Decreasing iteration is on in all three configurations (Options panel). It recovers the bound of the loop test after widening. Without it, a false alarm stays on that test.",
     steps: [
       { label: "Intervals", settings: preset("default.json", DECREASING), alarms: 9 },
       { label: "String lengths", settings: preset("domains:c:strings", DECREASING), alarms: 5 },
@@ -233,7 +233,7 @@ export const EXAMPLES: Example[] = [
     file: "loop.py",
     source: loopPy,
     lesson:
-      "After a range of step 2 up to j, the last i is j - 2 or j - 1. Intervals bound i and j separately. The relational domain bounds i in terms of j.",
+      "After range(0, j, 2), the last i is j - 2 if j is even and j - 1 if j is odd. Intervals bound i and j separately and cannot show j - 2 ≤ i ≤ j - 1. The relational domain bounds i in terms of j.",
     steps: [
       { label: "Values", settings: preset("values.json"), alarms: 1 },
       { label: "Values, relations", settings: preset("values-relational.json"), alarms: 0 },
@@ -272,7 +272,7 @@ export const EXAMPLES: Example[] = [
     file: "fspath.py",
     source: fspath,
     lesson:
-      "Path.__fspath__ returns 42, which is neither str nor bytes, so fspath(Path()) raises TypeError. This is a real bug, and Mopsa finds it through isinstance and hasattr.",
+      "Path.__fspath__ returns 42, which is neither str nor bytes, so fspath(Path()) raises TypeError. This is a real bug, and both configurations report it. Mopsa finds it by following the isinstance and hasattr tests of fspath.",
     steps: [
       { label: "Values", settings: preset("values.json"), alarms: 1 },
       { label: "Types", settings: preset("types.json"), alarms: 1 },

@@ -33,7 +33,7 @@ export function ExamplesPanel() {
     <div style={{ display: "flex", flexDirection: "column", paddingBottom: 16 }}>
       <Header>Examples</Header>
       <p style={{ ...TEXT, padding: "0 16px 6px" }}>
-        Small programs analysed with several abstract domains, to compare what each one proves. An example opens apart from your files,
+        Small programs analysed with several abstract domains, to compare what each one proves. An example opens outside your files,
         with its first configuration. Pick another configuration to see the alarms change.
       </p>
 
@@ -47,8 +47,8 @@ export function ExamplesPanel() {
       ))}
 
       <p style={{ ...TEXT, padding: "12px 16px 0", color: "var(--text-muted)" }}>
-        From <A href={TRY_MOPSA}>Try-Mopsa</A> by Raphaël Monat (<A href={MOPSA_WEB}>source</A>), the C ones
-        translated from Universal, under <A href={CC_BY_SA}>CC BY-SA 4.0</A>.
+        From <A href={TRY_MOPSA}>Try-Mopsa</A> by Raphaël Monat (<A href={MOPSA_WEB}>source</A>), under{" "}
+        <A href={CC_BY_SA}>CC BY-SA 4.0</A>. The C examples are translations of Universal ones.
       </p>
     </div>
   );
