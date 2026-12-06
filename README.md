@@ -29,7 +29,7 @@ A file outside any workspace is analysed on its own. To analyse several files to
 
 In a file outside any workspace, the editor underlines in orange each `#include "…"` and each `import` of a local module that would need a workspace, with a quick fix that creates one. An include or a module that Mopsa cannot find is marked with Mopsa's own message.
 
-The Examples panel holds examples from [Try-Mopsa](https://try-mopsa.rmonat.fr/), each with the configurations to compare and the number of alarms that each one gives (see `frontend/src/examples/try-mopsa/README.md` for their licence).
+The Examples panel holds examples from [Try-Mopsa](https://try-mopsa.rmonat.fr/), each with the configurations to compare and the number of alarms that each one gives. An example opens apart from your files. It is not saved, and opening one of your files brings back your configuration and options. Add to my files keeps it in a workspace at the root named after the example, and so does its first edit. Their licence and changes are in `frontend/src/examples/try-mopsa/README.md`.
 
 ## Sharing
 
@@ -39,7 +39,7 @@ A link with `?open=owner/repo@tag:folder` opens the C, Python and Universal sour
 
 Every link opens in a temporary session. The link's files, configuration and options stay in memory, the visitor's own are left untouched, and reloading the page opens the link again as it was sent. The Temporary session badge in the top bar has Keep a copy (at the root, in one workspace, or as a download) and Back to my files. A kept folder whose name the visitor already uses for other files is renamed (`w_2/`), and so is a file at the root (`a_1.c`). Leaving the page after an edit asks for confirmation. The (i) buttons of the Share dialog explain each part, including what an embed needs.
 
-`frontend/tests/share.mjs` tests all of this in headless Chromium against `pnpm dev`, next to `scope.mjs`, `workspaces.mjs` and `checks.mjs`. The `e2e/` suite runs on the three browser engines, on demand in CI.
+`frontend/tests/share.mjs` tests all of this in headless Chromium against `pnpm dev`, next to `scope.mjs`, `workspaces.mjs` and `checks.mjs`. The `e2e/` suite runs on the three browser engines in CI (`.github/workflows/browsers.yml`), after each successful build of a push to `main`, or on demand.
 
 ## Prerequisites
 
@@ -103,7 +103,7 @@ Cloudflare Pages serves no file over 25 MiB, and `ocamlrun.wasm` is bigger. It i
 
 The files go in a directory named after the hash of the build (`<bucket>/<hash>/ocamlrun.wasm`), because they must match the `ocamlrun.js` served with the page. An upload replaces nothing that a deployed page uses, and the files are cached for good. The directories of old builds stay in the bucket until deleted. The PWA caches the files on first use instead of precaching them.
 
-The `deploy` job of `.github/workflows/build.yml` does these steps after each build of `main`. The weekly run builds and deploys only when Mopsa's commit differs from the one in the deployed `mopsa-build.json`. A push that changes only `frontend/` (except `generateShareJson.sh` and `folderToJson.cjs`, which make `share.json`), `bench/`, the workflows, the README, `LICENSE` or `.gitignore` since the last build of `main` builds and deploys the frontend only, with the backends of that build (its artifact `frontend-public`, kept 90 days). A `workflow_dispatch` always builds everything. The job needs the repository secrets `CLOUDFLARE_API_TOKEN` (with R2 and Pages edit permissions) and `CLOUDFLARE_ACCOUNT_ID`.
+The `deploy` job of `.github/workflows/build.yml` does these steps after each build of `main`. The weekly run builds and deploys only when Mopsa's commit differs from the one in the deployed `mopsa-build.json`. A push that changes only `frontend/` (except `generateShareJson.sh` and `folderToJson.cjs`, which make `share.json`), `e2e/`, `bench/`, the workflows, the README, `LICENSE` or `.gitignore` since the last build of `main` builds and deploys the frontend only, with the backends of that build (its artifact `frontend-public`, kept 90 days). A `workflow_dispatch` always builds everything. The job needs the repository secrets `CLOUDFLARE_API_TOKEN` (with R2 and Pages edit permissions) and `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Cleaning
 

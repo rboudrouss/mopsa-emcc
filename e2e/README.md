@@ -2,8 +2,11 @@
 
 The page in Chromium, Firefox and WebKit, with [Playwright](https://playwright.dev/):
 loading and analyzing the default example, a parse error, every configuration of
-every example of the Examples panel (the alarms its button announces), a link
-with its settings, and the interactive engine.
+every example of the Examples panel (the alarms its button announces), an
+example opened apart from the files then kept, a link with its settings, and the
+interactive engine. In CI they run after each successful build of a push to
+`main`, on that commit and with the backends of that build, or on demand
+(`.github/workflows/browsers.yml`).
 
 ```sh
 pnpm --dir ../frontend build     # with the backends in frontend/public
