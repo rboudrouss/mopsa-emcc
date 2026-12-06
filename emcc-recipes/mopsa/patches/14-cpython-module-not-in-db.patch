@@ -1,0 +1,61 @@
+fix(cpython): report a module that mopsa.db does not define as not found
+
+Any module not found as a Python file goes to the CPython importer when
+a mopsa.db is present. The importer re-parsed the db and declared the
+globals of the C library again, and compare_typ never ends on the
+recursive CPython structs of two parses: out of memory in the browser.
+It now raises Module_not_found when the db defines no PyInit_<name>.
+
+diff --git a/analyzer/languages/cpython/import_cpython.ml b/analyzer/languages/cpython/import_cpython.ml
+index c0151b0e1..67d34c3fe 100644
+--- a/analyzer/languages/cpython/import_cpython.ml
++++ b/analyzer/languages/cpython/import_cpython.ml
+@@ -29,8 +29,16 @@ struct
+     let () =
+       C.Lang.Frontend.opt_make_target := probable_name in
+     let prog = C.Lang.Frontend.parse_program [filename] in
++    let entry = "PyInit_" ^ probable_name in
++    let defines_entry =
++      match prog.prog_kind with
++      | C.Lang.Ast.C_program p ->
++        List.exists (fun f -> f.C.Lang.Ast.c_func_org_name = entry) p.c_functions
++      | _ -> false
++    in
++    if not defines_entry then raise Python.Desugar.Import_cpython.C_module_not_found;
+     (* let () = debug "Parsed C program %a" pp_program prog in *)
+-    let () = C.Iterators.Program.Domain.opt_entry_function := "PyInit_" ^ probable_name in
++    let () = C.Iterators.Program.Domain.opt_entry_function := entry in
+     (* panic_at range "c.coverage hook mem: %b" (Hook.mem_hook "c.coverage"); *)
+     let () = debug "Searching for entry function %s" !C.Iterators.Program.Domain.opt_entry_function
+     (* (Format.pp_print_list (fun fmt fdec -> Format.pp_print_string fmt fdec.C.Ast.c_func_org_name)) (match prog.prog_kind with | C.Ast.C_program c -> c.c_functions | _ -> assert false) *)
+diff --git a/analyzer/languages/python/desugar/import.ml b/analyzer/languages/python/desugar/import.ml
+index 156bd7d36..24f655e7f 100644
+--- a/analyzer/languages/python/desugar/import.ml
++++ b/analyzer/languages/python/desugar/import.ml
+@@ -227,7 +227,12 @@ module Domain =
+                 else if List.mem filename [(*name ^ "module.c";*)
+                             "mopsa.db"] then
+                   let handle_import = Import_cpython.get_cpython_importer () in 
+-                  let body, flow = handle_import probable_name filename range man flow in
++                  let body, flow =
++                    try handle_import probable_name filename range man flow
++                    with Import_cpython.C_module_not_found ->
++                      let () = warn_at range "module %s not found (%s defines no PyInit_%s)" name filename probable_name in
++                      raise (Module_not_found name)
++                  in
+                   let addr =
+                     {
+                       addr_kind = A_py_c_module probable_name; (*, prog);*)
+diff --git a/analyzer/languages/python/desugar/import_cpython.ml b/analyzer/languages/python/desugar/import_cpython.ml
+index d271009c0..24b2f2242 100644
+--- a/analyzer/languages/python/desugar/import_cpython.ml
++++ b/analyzer/languages/python/desugar/import_cpython.ml
+@@ -22,6 +22,8 @@
+ 
+ open MopsaLib
+ 
++exception C_module_not_found
++
+ module type CPYTHON_IMPORTER =
+ sig
+   val handle_import : string -> string -> range -> ('a, _) man -> 'a flow -> stmt * 'a flow
