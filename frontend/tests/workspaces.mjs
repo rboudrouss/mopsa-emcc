@@ -3,8 +3,8 @@
 //     orange, told beside the tabs; the quick fix puts it, stack.h and
 //     stack.c in a new workspace, then analysed together;
 //   - what Mopsa does not find marked where it says so: #include "absent.h",
-//     import absent (not the modules of its stubs); import absentmod in a
-//     C+Python workspace, where Mopsa says nothing, from the files;
+//     import absent (not the modules of its stubs), import absentmod in a
+//     C+Python workspace;
 //   - no mark on the examples, nor on those of the Examples panel;
 //   - a link opens in a temporary session: the visitor's saved files
 //     untouched, told in the top bar, loaded again as sent, a warning before
@@ -189,7 +189,7 @@ message = await markOn(page, 2);
 check(message.includes("Module absent not found."), `import absent: ${message}`);
 await open(page, "app.py");
 message = await markOn(page, 1);
-check(message.includes("absentmod not found. Mopsa looks for absentmod.py"), `C+Python, import absentmod: ${message}`);
+check(message.includes("Module absentmod not found."), `C+Python, import absentmod: ${message}`);
 check((await marks(page)) === 1, "import mymod (a C module) not marked");
 await page.close();
 
