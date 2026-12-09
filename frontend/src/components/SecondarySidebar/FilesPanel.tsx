@@ -307,6 +307,8 @@ function WorkspaceModeMenu({
   );
 }
 
+const TREE_INDENT = 12;
+
 // ── Node renderer ─────────────────────────────────────────────────────────────
 
 function FileRow({ node, style, dragHandle }: NodeRendererProps<FileTreeNode>) {
@@ -380,7 +382,7 @@ function FileRow({ node, style, dragHandle }: NodeRendererProps<FileTreeNode>) {
         alignItems: "center",
         gap: 5,
         paddingRight: 12,
-        paddingLeft: node.level * 12 + 6,
+        paddingLeft: node.level * TREE_INDENT + 6,
         cursor: "pointer",
         background: node.isSelected ? "var(--bg-hover)" : "transparent",
         transition: "background 120ms",
@@ -1121,7 +1123,7 @@ export function FilesPanel() {
               width="100%"
               height={treeHeight}
               rowHeight={rowHeight}
-              indent={0}
+              indent={TREE_INDENT}
               selection={activeFile ?? undefined}
               openByDefault={true}
               onSelect={(nodes) => {
