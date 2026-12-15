@@ -9,6 +9,7 @@ import {
   openExample,
   type Example,
 } from "@/lib/examples";
+import { unsupportedOptionsReason, unsupportedReason } from "@/lib/backend";
 import { temporary } from "@/lib/session";
 import { useAppStore } from "@/lib/store";
 import { getNodePath } from "@/lib/tree";
@@ -40,6 +41,11 @@ export function ExamplesPanel() {
       {LANGUAGES.map(([lang, label]) => (
         <div key={lang} style={{ display: "flex", flexDirection: "column" }}>
           <Header>{label}</Header>
+          {unsupportedReason(lang, false) && (
+            <p style={{ ...TEXT, padding: "0 16px 6px", color: "var(--text-muted)" }}>
+              Needs the WebAssembly backend, in Options → Browser Compat.
+            </p>
+          )}
           {EXAMPLES.filter((e) => e.lang === lang).map((e) => (
             <ExampleItem key={e.id} example={e} open={openId === e.id} ready={ready} />
           ))}
@@ -58,6 +64,7 @@ function ExampleItem({ example, open, ready }: { example: Example; open: boolean
   const step = useAppStore(() => (open ? currentStep(example) : -1));
   const apart = useAppStore((s) => exampleApart(s)?.id === example.id);
   const folder = useAppStore((s) => (s.activeFile && getNodePath(s.fileTree, s.activeFile)?.split("/")[0]) || "");
+  const unsupported = unsupportedReason(example.lang, false);
 
   return (
     <div
@@ -70,8 +77,10 @@ function ExampleItem({ example, open, ready }: { example: Example; open: boolean
       }}
     >
       <button
-        disabled={!ready}
-        onClick={() => openExample(example)}
+        disabled={!ready && !unsupported}
+        aria-disabled={!!unsupported}
+        title={unsupported ?? undefined}
+        onClick={() => !unsupported && openExample(example)}
         style={{
           display: "flex",
           justifyContent: "space-between",
@@ -81,7 +90,8 @@ function ExampleItem({ example, open, ready }: { example: Example; open: boolean
           padding: "6px 8px",
           background: "none",
           border: "none",
-          cursor: ready ? "pointer" : "wait",
+          cursor: unsupported ? "not-allowed" : ready ? "pointer" : "wait",
+          opacity: unsupported ? 0.45 : 1,
           textAlign: "left",
           fontSize: 12,
           fontWeight: open ? 600 : 500,
@@ -97,29 +107,39 @@ function ExampleItem({ example, open, ready }: { example: Example; open: boolean
         <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "0 8px 8px" }}>
           <p style={TEXT}>{example.lesson}</p>
           <div role="group" aria-label="Configurations" style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-            {example.steps.map((s, i) => (
-              <button
-                key={s.label}
-                aria-pressed={i === step}
-                onClick={() => chooseStep(example, i)}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  gap: 8,
-                  padding: "4px 8px",
-                  borderRadius: 4,
-                  cursor: "pointer",
-                  fontSize: 11,
-                  textAlign: "left",
-                  background: i === step ? "var(--bg-surface)" : "none",
-                  border: i === step ? "1px solid #f5b544" : "1px solid var(--border)",
-                  color: "var(--text-primary)",
-                }}
-              >
-                <span>{s.label}</span>
-                <span style={{ color: s.alarms === 0 ? "#4ade80" : "#f5b544" }}>{alarms(s.alarms)}</span>
-              </button>
-            ))}
+            {example.steps.map((s, i) => {
+              const reason = unsupportedOptionsReason(s.settings.options);
+              return (
+                <button
+                  key={s.label}
+                  aria-pressed={i === step}
+                  aria-disabled={!!reason}
+                  title={reason ?? undefined}
+                  onClick={() => !reason && chooseStep(example, i)}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 8,
+                    padding: "4px 8px",
+                    borderRadius: 4,
+                    cursor: reason ? "not-allowed" : "pointer",
+                    opacity: reason ? 0.45 : 1,
+                    fontSize: 11,
+                    textAlign: "left",
+                    background: i === step ? "var(--bg-surface)" : "none",
+                    border: i === step ? "1px solid #f5b544" : "1px solid var(--border)",
+                    color: "var(--text-primary)",
+                  }}
+                >
+                  <span>{s.label}</span>
+                  {reason ? (
+                    <span style={{ color: "var(--text-muted)" }}>WebAssembly only</span>
+                  ) : (
+                    <span style={{ color: s.alarms === 0 ? "#4ade80" : "#f5b544" }}>{alarms(s.alarms)}</span>
+                  )}
+                </button>
+              );
+            })}
           </div>
           {apart ? (
             <div style={{ display: "flex", justifyContent: "flex-end" }}>

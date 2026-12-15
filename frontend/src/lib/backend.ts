@@ -112,6 +112,21 @@ export function isFlagLockedByBackend(flag: string): boolean {
 const SWITCH_HINT =
   "Select the WebAssembly backend in Options → Browser Compat to analyze it.";
 
+const NUMERIC_DOMAINS: Record<string, string> = {
+  octagon: "Octagons",
+  lineq: "Linear equalities",
+  polyhedra: "Polyhedra",
+};
+
+/** Human-readable reason these options cannot be honoured, or null if supported. */
+export function unsupportedOptionsReason(options: Record<string, unknown>): string | null {
+  const flag = Object.keys(options).find(isFlagLockedByBackend);
+  if (!flag) return null;
+  const value = String(options[flag]);
+  const what = flag === "-numeric" ? (NUMERIC_DOMAINS[value] ?? value) : `${flag} ${value}`;
+  return `${what}: not available with the JavaScript (js_of_ocaml) backend, whose only relational domain is polyhedra. Select the WebAssembly backend in Options → Browser Compat to use it.`;
+}
+
 /** Human-readable reason a run cannot proceed, or null if supported. */
 export function unsupportedReason(
   lang: SupportedLanguage,
