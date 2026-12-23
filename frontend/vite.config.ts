@@ -61,8 +61,10 @@ export default defineConfig(({ mode }) => {
       VitePWA({
         disable: !enablePWA,
         registerType: "prompt",
+        includeManifestIcons: false,
         workbox: {
           maximumFileSizeToCacheInBytes: 500000000,
+          globPatterns: ["**/*.{js,css,html,json,png,svg,ico,ttf,woff,woff2,wasm,data}"],
           // Served apart: cached when first fetched, under URLs that change
           // with their contents
           ...(assetsUrl && {
@@ -83,12 +85,6 @@ export default defineConfig(({ mode }) => {
             ],
           }),
         },
-        includeAssets: [
-          "web-app-manifest-192x192.png",
-          "web-app-manifest-512x512.png",
-          "screenshot-desktop.png",
-          "screenshot-other.png",
-        ],
         manifest: {
           name: "MopsaJs",
           short_name: "MopsaJs",
