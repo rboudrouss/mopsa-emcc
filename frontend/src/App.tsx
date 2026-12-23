@@ -154,7 +154,7 @@ export default function App() {
         onThemeToggle={toggle}
       />
       <LinkBanners linkOpened={linkOpened} />
-      <ActivityBar />
+      <ActivityBar resolvedTheme={resolved} onThemeToggle={toggle} />
       <PanelGroup
         direction="horizontal"
         autoSaveId="mopsa-layout"

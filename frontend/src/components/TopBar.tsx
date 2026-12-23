@@ -14,7 +14,7 @@ interface TopBarProps {
   resolvedTheme: "light" | "dark";
   onThemeToggle: () => void;
   // Embedded in another page: its files to switch between, a way out
-  // instead of Share.
+  // instead of Share, and the theme toggle since there is no activity bar.
   embedded?: boolean;
 }
 
@@ -163,35 +163,36 @@ export function TopBar({
 
       {embedded ? <OpenFullButton /> : <ShareButton />}
 
-      {/* Theme toggle */}
-      <button
-        onClick={onThemeToggle}
-        title={
-          resolvedTheme === "dark"
-            ? "Switch to light mode"
-            : "Switch to dark mode"
-        }
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          width: 32,
-          height: 32,
-          background: "none",
-          border: "1px solid var(--border)",
-          borderRadius: 6,
-          cursor: "pointer",
-          color: "var(--text-secondary)",
-          flexShrink: 0,
-          transition: "color 120ms",
-        }}
-      >
-        {resolvedTheme === "dark" ? (
-          <SunIcon size={15} />
-        ) : (
-          <MoonIcon size={15} />
-        )}
-      </button>
+      {embedded && (
+        <button
+          onClick={onThemeToggle}
+          title={
+            resolvedTheme === "dark"
+              ? "Switch to light mode"
+              : "Switch to dark mode"
+          }
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: 32,
+            height: 32,
+            background: "none",
+            border: "1px solid var(--border)",
+            borderRadius: 6,
+            cursor: "pointer",
+            color: "var(--text-secondary)",
+            flexShrink: 0,
+            transition: "color 120ms",
+          }}
+        >
+          {resolvedTheme === "dark" ? (
+            <SunIcon size={15} />
+          ) : (
+            <MoonIcon size={15} />
+          )}
+        </button>
+      )}
     </div>
   );
 }

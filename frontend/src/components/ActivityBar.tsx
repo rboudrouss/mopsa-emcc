@@ -1,9 +1,24 @@
-import { FolderIcon, GraduationCapIcon, InfoIcon, NetworkIcon, SlidersHorizontalIcon } from "lucide-react";
+import {
+  FolderIcon,
+  GraduationCapIcon,
+  InfoIcon,
+  MoonIcon,
+  NetworkIcon,
+  SlidersHorizontalIcon,
+  SunIcon,
+} from "lucide-react";
 import { DEFAULT_OPTION_VALUES } from "@/lib/options-schema";
 import { useAppStore } from "@/lib/store";
-import type { ActivePanel } from "@/lib/types";
 
-export function ActivityBar() {
+interface ActivityBarProps {
+  resolvedTheme: "light" | "dark";
+  onThemeToggle: () => void;
+}
+
+export function ActivityBar({
+  resolvedTheme,
+  onThemeToggle,
+}: ActivityBarProps) {
   const activePanel = useAppStore((s) => s.activePanel);
   const togglePanel = useAppStore((s) => s.togglePanel);
   const checks = useAppStore((s) => s.checks);
@@ -22,7 +37,7 @@ export function ActivityBar() {
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        paddingTop: 8,
+        padding: "8px 0",
         gap: 4,
         background: "var(--bg-surface)",
         borderRight: "1px solid var(--border)",
@@ -30,7 +45,6 @@ export function ActivityBar() {
     >
       <ActivityIcon
         icon={<FolderIcon size={20} />}
-        panel="files"
         active={activePanel === "files"}
         badge={warnCount > 0 ? warnCount : undefined}
         badgeColor="#f5b544"
@@ -39,30 +53,43 @@ export function ActivityBar() {
       />
       <ActivityIcon
         icon={<GraduationCapIcon size={20} />}
-        panel="examples"
         active={activePanel === "examples"}
         onClick={() => togglePanel("examples")}
         title="Examples"
       />
       <ActivityIcon
         icon={<NetworkIcon size={20} />}
-        panel="domains"
         active={activePanel === "domains"}
         onClick={() => togglePanel("domains")}
         title="Domains"
       />
       <ActivityIcon
         icon={<SlidersHorizontalIcon size={20} />}
-        panel="options"
         active={activePanel === "options"}
         badge={optionCount > 0 ? optionCount : undefined}
         badgeColor="#60a5fa"
         onClick={() => togglePanel("options")}
         title="Options"
       />
+      <div style={{ flex: 1 }} />
+      <ActivityIcon
+        icon={
+          resolvedTheme === "dark" ? (
+            <SunIcon size={20} />
+          ) : (
+            <MoonIcon size={20} />
+          )
+        }
+        active={false}
+        onClick={onThemeToggle}
+        title={
+          resolvedTheme === "dark"
+            ? "Switch to light mode"
+            : "Switch to dark mode"
+        }
+      />
       <ActivityIcon
         icon={<InfoIcon size={20} />}
-        panel="about"
         active={activePanel === "about"}
         onClick={() => togglePanel("about")}
         title="About"
@@ -73,7 +100,6 @@ export function ActivityBar() {
 
 interface ActivityIconProps {
   icon: React.ReactNode;
-  panel: Exclude<ActivePanel, null>;
   active: boolean;
   badge?: number | string;
   badgeColor?: string;
