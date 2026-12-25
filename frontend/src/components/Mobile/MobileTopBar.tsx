@@ -14,6 +14,7 @@ import { FileSwitcher } from "@/components/TopBar/FileSwitcher";
 import { TemporaryBadge } from "@/components/TemporaryBadge";
 import { UpdateBadge } from "@/components/UpdateBadge";
 import { findById } from "@/lib/tree";
+import { LanguagePicker } from "./LanguagePicker";
 
 interface MobileTopBarProps {
   isAnalyzing: boolean;
@@ -160,20 +161,24 @@ function StatusStrip({ isAnalyzing }: { isAnalyzing: boolean }) {
         overflow: "hidden",
       }}
     >
-      <span
-        style={{
-          padding: "1px 6px",
-          borderRadius: 4,
-          background: "var(--bg-elevated)",
-          border: "1px solid var(--border)",
-          color: "var(--text-secondary)",
-          fontFamily: "'JetBrains Mono', monospace",
-          fontSize: 10,
-          flexShrink: 0,
-        }}
-      >
-        {LANG_ABBREV[lang] ?? lang}
-      </span>
+      {embedded ? (
+        <span
+          style={{
+            padding: "1px 6px",
+            borderRadius: 4,
+            background: "var(--bg-elevated)",
+            border: "1px solid var(--border)",
+            color: "var(--text-secondary)",
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: 10,
+            flexShrink: 0,
+          }}
+        >
+          {LANG_ABBREV[lang] ?? lang}
+        </span>
+      ) : (
+        <LanguagePicker />
+      )}
 
       <span
         style={{
@@ -222,7 +227,7 @@ function StatusStrip({ isAnalyzing }: { isAnalyzing: boolean }) {
 
       <PulseDot active={isAnalyzing} label="" />
 
-      <EntryPointPicker />
+      {embedded && <EntryPointPicker />}
     </div>
   );
 }

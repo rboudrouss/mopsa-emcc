@@ -1,5 +1,4 @@
 import {
-  FolderIcon,
   GraduationCapIcon,
   InfoIcon,
   NetworkIcon,
@@ -28,12 +27,8 @@ export function BottomDock({
   isAnalyzing,
   onRunClick,
 }: BottomDockProps) {
-  const checks = useAppStore((s) => s.checks);
   const optionValues = useAppStore((s) => s.optionValues);
 
-  const warnCount = checks.filter(
-    (c) => c.kind === "warning" || c.kind === "error",
-  ).length;
   const optionCount = Object.entries(optionValues).filter(
     ([flag, val]) => val !== DEFAULT_OPTION_VALUES[flag],
   ).length;
@@ -54,14 +49,6 @@ export function BottomDock({
         <div style={{ flex: 1 }} />
       ) : (
       <>
-      <DockButton
-        label="Files"
-        icon={<FolderIcon size={16} />}
-        active={sheet === "files"}
-        badge={warnCount > 0 ? warnCount : undefined}
-        badgeColor="#f5b544"
-        onClick={() => onSheetToggle("files")}
-      />
       <DockButton
         label="Examples"
         icon={<GraduationCapIcon size={16} />}
